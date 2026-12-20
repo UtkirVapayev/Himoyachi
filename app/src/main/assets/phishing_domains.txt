@@ -1,0 +1,2 @@
+# Tasdiqlangan fishing domenlari, har qatorda bittadan (subdomenlari ham bloklanadi).
+# Manbalar: UZCERT, banklar xabarlari, URLhaus, foydalanuvchi shikoyatlari.

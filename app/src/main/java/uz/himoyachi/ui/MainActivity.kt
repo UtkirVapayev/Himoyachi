@@ -1,0 +1,49 @@
+package uz.himoyachi.ui
+
+import android.Manifest
+import android.content.Intent
+import android.net.VpnService
+import android.os.Build
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
+import uz.himoyachi.vpn.DnsFilterVpnService
+
+class MainActivity : ComponentActivity() {
+
+    private val vm: MainViewModel by viewModels()
+
+    private val vpnConsent = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == RESULT_OK) DnsFilterVpnService.start(this)
+    }
+
+    private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= 33) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+
+        setContent {
+            HimoyachiTheme {
+                HimoyachiScreen(
+                    vm = vm,
+                    onStartVpn = ::startVpn,
+                    onStopVpn = { DnsFilterVpnService.stop(this) },
+                    onOpen = { intent -> runCatching { startActivity(intent) } },
+                )
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        vm.refreshPermissions()
+    }
+
+    private fun startVpn() {
+        val consent: Intent? = VpnService.prepare(this)
+        if (consent != null) vpnConsent.launch(consent) else DnsFilterVpnService.start(this)
+    }
+}
