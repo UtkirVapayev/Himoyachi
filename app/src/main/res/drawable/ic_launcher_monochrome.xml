@@ -1,0 +1,6 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Android 13+ mavzuli ikonka: qalqon ichida yulduz shaklidagi teshik -->
+    <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M54,26L77,34.5V52C77,66.5 67.2,78.3 54,83C40.8,78.3 31,66.5 31,52V34.5ZM54.00,39.00L58.10,43.10L63.90,43.10L63.90,48.90L68.00,53.00L63.90,57.10L63.90,62.90L58.10,62.90L54.00,67.00L49.90,62.90L44.10,62.90L44.10,57.10L40.00,53.00L44.10,48.90L44.10,43.10L49.90,43.10Z" />
+</vector>

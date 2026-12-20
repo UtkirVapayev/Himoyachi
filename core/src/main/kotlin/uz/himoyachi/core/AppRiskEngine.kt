@@ -19,6 +19,14 @@ data class AppProfile(
     val isSystemApp: Boolean,
     val targetSdk: Int,
     val sha256: String? = null,
+    /** Foydalanuvchi haqiqatda bergan ruxsatlar (so'ralganlarning bir qismi). */
+    val grantedPermissions: Set<String> = emptySet(),
+    /** Ilovaning Accessibility xizmati hozir yoqilganmi. */
+    val accessibilityEnabled: Boolean = false,
+    /** Bildirishnomalarni o'qish huquqi foydalanuvchi tomonidan berilganmi. */
+    val notificationAccessGranted: Boolean = false,
+    /** Qurilma administratori sifatida faollashtirilganmi. */
+    val deviceAdminActive: Boolean = false,
 )
 
 enum class RiskLevel(val labelUz: String) {
@@ -100,6 +108,10 @@ class AppRiskEngine(
         if (app.hasAccessibilityService) out += Finding(
             "ACCESSIBILITY", 30,
             "Maxsus imkoniyatlar (Accessibility) xizmatiga ega: ekrandagi hamma narsani o'qiy va bosishi mumkin.",
+        )
+        if (app.accessibilityEnabled && sideloaded) out += Finding(
+            "ACCESSIBILITY_ON", 15,
+            "Accessibility xizmati hozir YOQILGAN: ilova telefonni sizning nomingizdan boshqarishi mumkin.",
         )
         if (readsSms) out += Finding(
             "SMS", 20,

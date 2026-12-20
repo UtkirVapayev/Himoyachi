@@ -10,7 +10,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import uz.himoyachi.audit.DeviceAuditor
+import uz.himoyachi.core.AppProfile
 import uz.himoyachi.core.AppRisk
+import uz.himoyachi.core.PrivacyAdvisor
+import uz.himoyachi.core.PrivacyGroup
 import uz.himoyachi.core.DeviceCheck
 import uz.himoyachi.core.SecurityScore
 import uz.himoyachi.core.SecuritySummary
@@ -24,6 +27,7 @@ data class UiState(
     val summary: SecuritySummary? = null,
     val checks: List<DeviceCheck> = emptyList(),
     val apps: List<AppRisk> = emptyList(),
+    val privacy: Map<PrivacyGroup, List<AppProfile>> = emptyMap(),
     val listenerEnabled: Boolean = false,
     val manualCheck: TextAnalysis? = null,
 )
@@ -51,6 +55,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     scanning = false,
                     checks = checks,
                     apps = apps,
+                    privacy = PrivacyAdvisor.overview(apps.map { a -> a.profile }),
                     summary = SecurityScore.summarize(checks, apps),
                 )
             }
