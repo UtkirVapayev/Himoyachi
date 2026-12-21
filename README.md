@@ -13,6 +13,7 @@ MVP'ning asosiy modullarini o'z ichiga oladi.
 | SMS va messenjer firibgarligi detektori (o'zbek lotin/kirill + rus) | `core/ScamTextDetector.kt`, `app/guard/ScamNotificationListener.kt` | Tayyor |
 | Yangi o'rnatilgan ilovalarni avtomatik tekshirish | `app/work/NewAppScanWorker.kt` | Tayyor |
 | Xabar yoki havolani qo'lda tekshirish | `app/ui/Screens.kt` | Tayyor |
+| Wi-Fi xavfsizligi (ochiq/WEP tarmoq, kirish sahifasi, "Shaxsiy DNS" tekshiruvi) va ogohlantirish | `core/WifiAssessment.kt`, `app/audit/WifiMonitor.kt` | Tayyor |
 | APK faylni o'rnatishdan oldin tekshirish ("Ochish/Ulashish → Himoyachi"), soxta nusxa va mashhur nom belgilari | `app/scanner/ApkInspector.kt`, `app/ui/ApkCheckActivity.kt` | Tayyor |
 | Maxfiylik maslahatchisi (qaysi ilova nimaga ruxsat olgan) | `core/PrivacyAdvisor.kt`, `app/ui/Screens.kt` | Tayyor |
 | Umumiy xavfsizlik bali va interfeys (Holat / Ilovalar / Maxfiylik / Himoya), kunduzgi va tungi rejim | `core/SecurityScore.kt`, `app/ui/` | Tayyor |
@@ -46,7 +47,7 @@ Phishing.Database ──┘  → phish.bloom (~390 ming fishing domeni, ~1,4 MB,
 
 ```
 himoyachi/
-├── core/   Android'ga bog'liq bo'lmagan himoya mantiqi + 40 ta unit test
+├── core/   Android'ga bog'liq bo'lmagan himoya mantiqi + 46 ta unit test
 └── app/    Android ilova: skaner, VPN, bildirishnomalar, interfeys (Jetpack Compose)
 ```
 
@@ -74,7 +75,9 @@ Testlar: `./gradlew :core:test`
 - Mahalliy ro'yxatlar hozircha bo'sh: ularni UZCERT, banklar va foydalanuvchi shikoyatlari bilan to'ldirish kerak.
 - Baza `raw.githubusercontent.com` orqali tarqatiladi — repozitoriy ochiq bo'lishi kerak. Private qilinsa,
   bazani alohida ochiq manzilga (alohida ochiq repozitoriy yoki o'z serveringiz) ko'chirish kerak (`FEED_URL`).
-- "Shaxsiy DNS" (Private DNS) qo'lda yozilgan server bilan yoqilgan bo'lsa, veb himoya ishlamaydi.
+- "Shaxsiy DNS" (Private DNS) qo'lda yozilgan server bilan yoqilgan bo'lsa, veb himoya ishlamaydi
+  (Holat bo'limida bu haqda tavsiya chiqadi).
+- Wi-Fi shifrlash turi Android 12+ da aniqlanadi; eski versiyalarda faqat kirish sahifasi tekshiriladi.
 - Fon tekshiruvi ilova yopiq bo'lsa 15 daqiqagacha kechikishi mumkin (Android cheklovi).
 - Brendlar va firibgarlik iboralari ro'yxati boshlang'ich: real xabarlar bilan kengaytirish kerak.
 - Google Play'ga joylash uchun `QUERY_ALL_PACKAGES` ruxsati bo'yicha deklaratsiya to'ldiriladi

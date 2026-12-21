@@ -12,6 +12,7 @@ import uz.himoyachi.R
 import uz.himoyachi.core.AppRisk
 import uz.himoyachi.core.TextAnalysis
 import uz.himoyachi.core.TextVerdict
+import uz.himoyachi.core.WifiAssessment
 import uz.himoyachi.ui.MainActivity
 
 /** Barcha ogohlantirishlar: har birida "nima bo'ldi" va "nima qilish kerak". */
@@ -19,6 +20,7 @@ object Alerts {
     const val CH_THREATS = "threats"
     const val CH_PROTECTION = "protection"
     const val ID_VPN = 1
+    const val ID_WIFI = 2
 
     fun createChannels(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java)
@@ -60,6 +62,18 @@ object Alerts {
                 .build(),
         )
     }
+
+    fun unsafeWifi(context: Context, a: WifiAssessment) = post(
+        context, ID_WIFI,
+        NotificationCompat.Builder(context, CH_THREATS)
+            .setSmallIcon(R.drawable.ic_shield)
+            .setContentTitle("Xavfli Wi-Fi tarmog'i")
+            .setContentText(a.reasonsUz.firstOrNull())
+            .setStyle(NotificationCompat.BigTextStyle().bigText((a.reasonsUz + a.adviceUz).joinToString("\n\n")))
+            .setContentIntent(openApp(context))
+            .setAutoCancel(true)
+            .build(),
+    )
 
     fun phishingBlocked(context: Context, domain: String) = post(
         context, domain.hashCode(),
