@@ -20,6 +20,14 @@ class MainActivity : ComponentActivity() {
         if (result.resultCode == RESULT_OK) DnsFilterVpnService.start(this)
     }
 
+    private val pickApk = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            startActivity(
+                Intent(this, ApkCheckActivity::class.java).setData(uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
+            )
+        }
+    }
+
     private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -34,6 +42,7 @@ class MainActivity : ComponentActivity() {
                     onStartVpn = ::startVpn,
                     onStopVpn = { DnsFilterVpnService.stop(this) },
                     onOpen = { intent -> runCatching { startActivity(intent) } },
+                    onPickApk = { pickApk.launch(arrayOf("application/vnd.android.package-archive")) },
                 )
             }
         }

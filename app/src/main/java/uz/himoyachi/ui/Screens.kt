@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.Contacts
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Forum
+import androidx.compose.material.icons.filled.InstallMobile
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.LocationOn
@@ -99,6 +100,7 @@ fun HimoyachiScreen(
     onStartVpn: () -> Unit,
     onStopVpn: () -> Unit,
     onOpen: (Intent) -> Unit,
+    onPickApk: () -> Unit,
 ) {
     val state by vm.state.collectAsState()
     val vpnOn by DnsFilterVpnService.running.collectAsState()
@@ -128,7 +130,7 @@ fun HimoyachiScreen(
                 )
                 Tab.APPS -> AppsTab(state.apps, onOpen)
                 Tab.PRIVACY -> PrivacyTab(state.privacy, onOpen)
-                Tab.PROTECTION -> ProtectionTab(state, vpnOn, onStartVpn, onStopVpn, onOpen, vm::checkText, vm::updateFeed)
+                Tab.PROTECTION -> ProtectionTab(state, vpnOn, onStartVpn, onStopVpn, onOpen, vm::checkText, vm::updateFeed, onPickApk)
             }
         }
     }
@@ -437,6 +439,7 @@ private fun ProtectionTab(
     onOpen: (Intent) -> Unit,
     onCheckText: (String) -> Unit,
     onUpdateFeed: () -> Unit,
+    onPickApk: () -> Unit,
 ) {
     val blocked by DnsFilterVpnService.blockedCount.collectAsState()
     var input by rememberSaveable { mutableStateOf("") }
@@ -468,6 +471,15 @@ private fun ProtectionTab(
                 if (state.listenerEnabled) Pill("Yoqilgan", Brand.Safe)
                 else OutlinedButton(onClick = { onOpen(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }) { Text("Yoqish") }
             }
+        }
+        item {
+            ProtectionCard(
+                icon = Icons.Filled.InstallMobile, on = true,
+                title = "APK faylni tekshirish",
+                text = "Telegram yoki boshqa joydan kelgan ilova faylini o'rnatishdan OLDIN tekshiring. " +
+                    "Faylni ochganda \"Himoyachi: tekshirish\" ni tanlasangiz ham bo'ladi.",
+                footer = null,
+            ) { OutlinedButton(onClick = onPickApk) { Text("Tanlash") } }
         }
         item { FeedCard(state.feed, onUpdateFeed) }
         item {
