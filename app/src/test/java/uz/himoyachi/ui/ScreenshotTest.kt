@@ -44,7 +44,7 @@ class ScreenshotTest {
 
     @Test fun holat() = shot("01_holat") { HimoyachiContent(Demo.state, vpnOn = true, ScreenActions(), initialTab = 0) }
 
-    @Config(qualifiers = "$PHONE-night")
+    @Config(qualifiers = PHONE_NIGHT)
     @Test fun holatTungi() = shot("02_holat_tungi") { HimoyachiContent(Demo.state, vpnOn = true, ScreenActions(), initialTab = 0) }
 
     @Config(qualifiers = SMALL_PHONE)
@@ -57,7 +57,7 @@ class ScreenshotTest {
     @Config(qualifiers = TALL_PHONE)
     @Test fun himoya() = shot("06_himoya") { HimoyachiContent(Demo.state, vpnOn = false, ScreenActions(), initialTab = 3) }
 
-    @Config(qualifiers = "$TALL_PHONE-night")
+    @Config(qualifiers = TALL_PHONE_NIGHT)
     @Test fun himoyaTungi() = shot("07_himoya_tungi") { HimoyachiContent(Demo.state, vpnOn = true, ScreenActions(), initialTab = 3) }
 
     @Test fun onboarding() = shot("08_onboarding_boshlanish") {
@@ -72,6 +72,9 @@ class ScreenshotTest {
 private const val PHONE = "w411dp-h891dp-xxhdpi"
 private const val TALL_PHONE = "w411dp-h1800dp-xxhdpi"
 private const val SMALL_PHONE = "w320dp-h640dp-xhdpi"
+// Android qoidasi: "night" ekran zichligidan (xxhdpi) OLDIN yoziladi
+private const val PHONE_NIGHT = "w411dp-h891dp-night-xxhdpi"
+private const val TALL_PHONE_NIGHT = "w411dp-h1800dp-night-xxhdpi"
 
 /** Haqiqiy holatga o'xshash namunaviy ma'lumotlar. */
 private object Demo {
