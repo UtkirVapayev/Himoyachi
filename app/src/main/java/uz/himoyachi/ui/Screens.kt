@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.InstallMobile
+import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.LocationOn
@@ -85,6 +86,7 @@ import uz.himoyachi.core.AppRisk
 import uz.himoyachi.core.DeviceCheck
 import uz.himoyachi.core.PrivacyGroup
 import uz.himoyachi.core.RiskLevel
+import uz.himoyachi.core.WifiVerdict
 import uz.himoyachi.vpn.DnsFilterVpnService
 
 private enum class Tab(val title: String, val icon: ImageVector) {
@@ -481,6 +483,7 @@ private fun ProtectionTab(
                 footer = null,
             ) { OutlinedButton(onClick = onPickApk) { Text("Tanlash") } }
         }
+        item { WifiCard(state, onOpen) }
         item { FeedCard(state.feed, onUpdateFeed) }
         item {
             Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
@@ -542,6 +545,42 @@ private fun ProtectionCard(
             if (footer != null) {
                 Spacer(Modifier.height(6.dp))
                 Text(footer, style = MaterialTheme.typography.bodySmall, color = if (on) Brand.Safe else MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+private fun WifiCard(state: UiState, onOpen: (Intent) -> Unit) {
+    val w = state.wifi
+    val color = when (w.verdict) {
+        WifiVerdict.NOT_WIFI -> MaterialTheme.colorScheme.onSurfaceVariant
+        WifiVerdict.SAFE -> Brand.Safe
+        WifiVerdict.CAUTION -> Brand.Warning
+        WifiVerdict.UNSAFE -> Brand.Danger
+    }
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+        Column(Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconBadge(Icons.Filled.Wifi, color, 40.dp)
+                Spacer(Modifier.width(12.dp))
+                Text("Wi-Fi tarmog'i", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                Pill(w.verdict.labelUz, color)
+            }
+            Spacer(Modifier.height(8.dp))
+            if (w.verdict == WifiVerdict.NOT_WIFI) {
+                Text(
+                    "Ochiq yoki eskirgan Wi-Fi tarmog'iga ulansangiz, darhol ogohlantiramiz.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                w.reasonsUz.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
+                Text(w.adviceUz, style = MaterialTheme.typography.bodySmall, color = color)
+                if (w.verdict == WifiVerdict.UNSAFE) {
+                    TextButton(onClick = { onOpen(Intent(Settings.ACTION_WIFI_SETTINGS)) }, contentPadding = PaddingValues(0.dp)) {
+                        Text("Wi-Fi sozlamalari →")
+                    }
+                }
             }
         }
     }

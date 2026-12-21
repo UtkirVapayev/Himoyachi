@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import uz.himoyachi.audit.DeviceAuditor
+import uz.himoyachi.audit.WifiMonitor
+import uz.himoyachi.core.WifiAssessment
 import uz.himoyachi.core.AppProfile
 import uz.himoyachi.core.AppRisk
 import uz.himoyachi.core.PrivacyAdvisor
@@ -34,6 +36,7 @@ data class UiState(
     val listenerEnabled: Boolean = false,
     val manualCheck: TextAnalysis? = null,
     val feed: FeedInfo = FeedInfo(),
+    val wifi: WifiAssessment = WifiMonitor.state.value,
 )
 
 data class FeedInfo(
@@ -58,6 +61,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     init {
         scan()
         refreshFeedInfo()
+        viewModelScope.launch {
+            WifiMonitor.state.collect { w -> _state.update { it.copy(wifi = w) } }
+        }
         viewModelScope.launch {
             WorkManager.getInstance(ctx).getWorkInfosForUniqueWorkFlow(FeedUpdateWorker.UNIQUE_NOW).collect { infos ->
                 val running = infos.any { it.state == WorkInfo.State.RUNNING || it.state == WorkInfo.State.ENQUEUED }

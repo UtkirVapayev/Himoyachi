@@ -4,9 +4,11 @@ import android.app.KeyguardManager
 import android.app.admin.DevicePolicyManager
 import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
 import android.os.Build
 import android.provider.Settings
 import uz.himoyachi.core.DeviceCheck
+import uz.himoyachi.core.WifiVerdict
 import java.io.File
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -17,7 +19,7 @@ import java.time.temporal.ChronoUnit
  */
 class DeviceAuditor(private val context: Context) {
 
-    fun run(): List<DeviceCheck> = listOf(
+    fun run(): List<DeviceCheck> = listOfNotNull(
         screenLock(),
         securityPatch(),
         osVersion(),
@@ -25,6 +27,8 @@ class DeviceAuditor(private val context: Context) {
         usbDebugging(),
         rootIndicators(),
         encryption(),
+        wifi(),
+        privateDns(),
     )
 
     fun fixIntent(checkId: String): Intent? = when (checkId) {
@@ -32,6 +36,8 @@ class DeviceAuditor(private val context: Context) {
         "security_patch", "os_version" -> Intent(Settings.ACTION_DEVICE_INFO_SETTINGS)
         "developer_options", "usb_debugging" -> Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
         "encryption" -> Intent(Settings.ACTION_SECURITY_SETTINGS)
+        "wifi" -> Intent(Settings.ACTION_WIFI_SETTINGS)
+        "private_dns" -> Intent(Settings.ACTION_WIRELESS_SETTINGS)
         else -> null
     }?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
@@ -83,6 +89,26 @@ class DeviceAuditor(private val context: Context) {
         return DeviceCheck(
             "root", "Tizim buzilmagan (root yo'q)", !rooted, 25,
             "Telefonda root belgilari bor: zararli dasturlar tizimni to'liq boshqarishi mumkin. Bank ilovalari ham ishlamasligi mumkin.",
+        )
+    }
+
+    /** Faqat Wi-Fi'ga ulanganda ko'rsatiladi. */
+    private fun wifi(): DeviceCheck? {
+        val a = WifiMonitor.state.value
+        if (a.verdict == WifiVerdict.NOT_WIFI) return null
+        return DeviceCheck(
+            "wifi", "Wi-Fi tarmog'i: ${a.verdict.labelUz.lowercase()}", a.verdict != WifiVerdict.UNSAFE, 10,
+            (a.reasonsUz.firstOrNull()?.let { "$it " } ?: "") + a.adviceUz,
+        )
+    }
+
+    private fun privateDns(): DeviceCheck {
+        val cm = context.getSystemService(ConnectivityManager::class.java)
+        val strict = WifiMonitor.isStrictPrivateDns(cm?.getLinkProperties(cm.activeNetwork))
+        return DeviceCheck(
+            "private_dns", "Shaxsiy DNS veb himoyaga xalaqit bermaydi", !strict, 5,
+            "\"Shaxsiy DNS\" qo'lda yozilgan server bilan yoqilgan: Himoyachi fishing saytlarni to'sa olmaydi. " +
+                "Sozlamalar → Tarmoq → Shaxsiy DNS → \"Avtomatik\" ni tanlang.",
         )
     }
 

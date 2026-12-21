@@ -10,6 +10,7 @@ import androidx.core.app.ServiceCompat
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import uz.himoyachi.audit.WifiMonitor
 import uz.himoyachi.core.DnsPacket
 import uz.himoyachi.core.DnsQuery
 import uz.himoyachi.core.UrlAction
@@ -82,6 +83,7 @@ class DnsFilterVpnService : VpnService() {
         }, "himoyachi-dns").also { it.start() }
 
         _running.value = true
+        WifiMonitor.refresh(this)
     }
 
     private fun handle(q: DnsQuery, out: FileOutputStream) {
@@ -134,6 +136,7 @@ class DnsFilterVpnService : VpnService() {
         reader = null
         workers = null
         _running.value = false
+        WifiMonitor.refresh(this)
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }

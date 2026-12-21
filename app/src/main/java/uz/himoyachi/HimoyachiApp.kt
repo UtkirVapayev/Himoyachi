@@ -1,6 +1,7 @@
 package uz.himoyachi
 
 import android.app.Application
+import uz.himoyachi.audit.WifiMonitor
 import uz.himoyachi.data.ThreatIntel
 import uz.himoyachi.guard.Alerts
 import uz.himoyachi.work.FeedUpdateWorker
@@ -19,6 +20,7 @@ class HimoyachiApp : Application() {
         Alerts.createChannels(this)
         NewAppScanWorker.schedule(this)
         FeedUpdateWorker.schedule(this)
+        WifiMonitor.start(this)
     }
 
     fun reloadIntel() {
