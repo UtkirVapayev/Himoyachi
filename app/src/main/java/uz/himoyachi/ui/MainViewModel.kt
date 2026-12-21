@@ -47,6 +47,7 @@ data class UiState(
     /** null — bu Android versiyasida qo'ng'iroq himoyasi yo'q (Android 10+ kerak). */
     val callGuard: Boolean? = null,
     val hardening: HardeningPlan? = null,
+    val notificationsAllowed: Boolean = true,
     val unknownSourceApps: List<UnknownSources.App> = emptyList(),
 )
 
@@ -130,7 +131,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun refreshPermissions() {
-        _state.update { it.copy(listenerEnabled = ScamNotificationListener.isEnabled(ctx), callGuard = callGuardState()) }
+        _state.update {
+            it.copy(
+                listenerEnabled = ScamNotificationListener.isEnabled(ctx),
+                callGuard = callGuardState(),
+                notificationsAllowed = NotificationManagerCompat.from(ctx).areNotificationsEnabled(),
+            )
+        }
         refreshFeedInfo()
         refreshHardening()
     }
