@@ -1,0 +1,4 @@
+# Tasdiqlangan firibgar telefon raqamlari — xalqaro formatda, har qatorda bittadan.
+# Faqat bir nechta mustaqil shikoyat yoki rasmiy xabar bilan tasdiqlangan raqamlarni qo'shing
+# (raqam egasi o'zgarishi mumkin, shuning uchun sanani ham yozing). Masalan:
+#   +998XXXXXXXXX   # 3 ta shikoyat, bank xodimi nomidan, 2026-12

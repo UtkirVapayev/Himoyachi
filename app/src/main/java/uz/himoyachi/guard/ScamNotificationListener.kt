@@ -33,7 +33,7 @@ class ScamNotificationListener : NotificationListenerService() {
             seen[key] = Unit
         }
 
-        val analysis = intel.scamText.analyze(text)
+        val analysis = intel.scamText.analyze(text, CallContext.messageContext(this))
         if (analysis.verdict != TextVerdict.CLEAN) {
             Alerts.scamMessage(this, analysis, appLabel(sbn.packageName), key)
         }

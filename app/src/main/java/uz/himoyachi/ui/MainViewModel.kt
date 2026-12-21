@@ -37,6 +37,8 @@ data class UiState(
     val manualCheck: TextAnalysis? = null,
     val feed: FeedInfo = FeedInfo(),
     val wifi: WifiAssessment = WifiMonitor.state.value,
+    /** null — bu Android versiyasida qo'ng'iroq himoyasi yo'q (Android 10+ kerak). */
+    val callGuard: Boolean? = null,
 )
 
 data class FeedInfo(
@@ -116,8 +118,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun refreshPermissions() {
-        _state.update { it.copy(listenerEnabled = ScamNotificationListener.isEnabled(ctx)) }
+        _state.update { it.copy(listenerEnabled = ScamNotificationListener.isEnabled(ctx), callGuard = callGuardState()) }
         refreshFeedInfo()
+    }
+
+    private fun callGuardState(): Boolean? {
+        if (android.os.Build.VERSION.SDK_INT < 29) return null
+        val rm = ctx.getSystemService(android.app.role.RoleManager::class.java) ?: return null
+        if (!rm.isRoleAvailable(android.app.role.RoleManager.ROLE_CALL_SCREENING)) return null
+        return rm.isRoleHeld(android.app.role.RoleManager.ROLE_CALL_SCREENING)
     }
 
     /** Foydalanuvchi qo'lda kiritgan xabar yoki havolani tekshirish. */

@@ -102,6 +102,7 @@ fun HimoyachiScreen(
     onStartVpn: () -> Unit,
     onStopVpn: () -> Unit,
     onOpen: (Intent) -> Unit,
+    onEnableCallGuard: () -> Unit,
     onPickApk: () -> Unit,
 ) {
     val state by vm.state.collectAsState()
@@ -132,7 +133,7 @@ fun HimoyachiScreen(
                 )
                 Tab.APPS -> AppsTab(state.apps, onOpen)
                 Tab.PRIVACY -> PrivacyTab(state.privacy, onOpen)
-                Tab.PROTECTION -> ProtectionTab(state, vpnOn, onStartVpn, onStopVpn, onOpen, vm::checkText, vm::updateFeed, onPickApk)
+                Tab.PROTECTION -> ProtectionTab(state, vpnOn, onStartVpn, onStopVpn, onOpen, vm::checkText, vm::updateFeed, onPickApk, onEnableCallGuard)
             }
         }
     }
@@ -442,6 +443,7 @@ private fun ProtectionTab(
     onCheckText: (String) -> Unit,
     onUpdateFeed: () -> Unit,
     onPickApk: () -> Unit,
+    onEnableCallGuard: () -> Unit,
 ) {
     val blocked by DnsFilterVpnService.blockedCount.collectAsState()
     var input by rememberSaveable { mutableStateOf("") }
@@ -472,6 +474,21 @@ private fun ProtectionTab(
             ) {
                 if (state.listenerEnabled) Pill("Yoqilgan", Brand.Safe)
                 else OutlinedButton(onClick = { onOpen(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }) { Text("Yoqish") }
+            }
+        }
+        item {
+            ProtectionCard(
+                icon = Icons.Filled.Call, on = state.callGuard == true,
+                title = "Qo'ng'iroq himoyasi",
+                text = "Yashirin, chet el va soxtalashtirilgan raqamlardan qo'ng'iroqda ogohlantiradi, firibgar raqamlarni bloklaydi. " +
+                    "Qo'ng'iroqdan keyin SMS kod kelsa — darhol eslatadi. Kontaktlaringiz tekshirilmaydi.",
+                footer = null,
+            ) {
+                when (state.callGuard) {
+                    true -> Pill("Yoqilgan", Brand.Safe)
+                    false -> OutlinedButton(onClick = onEnableCallGuard) { Text("Yoqish") }
+                    null -> Pill("Android 10+", MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
         item {

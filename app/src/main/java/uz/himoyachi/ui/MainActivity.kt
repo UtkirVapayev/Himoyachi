@@ -1,6 +1,7 @@
 package uz.himoyachi.ui
 
 import android.Manifest
+import android.app.role.RoleManager
 import android.content.Intent
 import android.net.VpnService
 import android.os.Build
@@ -28,6 +29,18 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private val callRole = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        vm.refreshPermissions()
+    }
+
+    private fun requestCallGuard() {
+        if (Build.VERSION.SDK_INT < 29) return
+        val rm = getSystemService(RoleManager::class.java) ?: return
+        if (rm.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING) && !rm.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)) {
+            callRole.launch(rm.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING))
+        }
+    }
+
     private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,6 +55,7 @@ class MainActivity : ComponentActivity() {
                     onStartVpn = ::startVpn,
                     onStopVpn = { DnsFilterVpnService.stop(this) },
                     onOpen = { intent -> runCatching { startActivity(intent) } },
+                    onEnableCallGuard = ::requestCallGuard,
                     onPickApk = { pickApk.launch(arrayOf("application/vnd.android.package-archive")) },
                 )
             }
