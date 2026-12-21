@@ -63,6 +63,16 @@
             </intent-filter>
         </service>
 
+        <!-- Notanish raqamlardan kelgan qo'ng'iroqlarni tekshirish (kontaktlar bu yerga kelmaydi) -->
+        <service
+            android:name=".guard.CallGuardService"
+            android:exported="true"
+            android:permission="android.permission.BIND_SCREENING_SERVICE">
+            <intent-filter>
+                <action android:name="android.telecom.CallScreeningService" />
+            </intent-filter>
+        </service>
+
         <!-- SMS va messenjer xabarlaridagi firibgarlikni aniqlash -->
         <service
             android:name=".guard.ScamNotificationListener"

@@ -20,10 +20,12 @@ class ScamTextDetector(private val phishing: PhishingDetector = PhishingDetector
     private val rules = listOf(
         Rule(
             35, "Tasdiqlash kodini so'rayapti (bank xodimi buni hech qachon so'ramaydi)",
+            // Faqat kodni SO'RASH iboralari: banklarning o'z SMS'ida ham "tasdiqlash kodi" bor,
+            // uni firibgarlik deb belgilash har bir to'lovda behuda ogohlantirish beradi.
             listOf(
-                "kodni ayting", "kodni yuboring", "kodni bering", "smsdagi kod", "sms kod", "tasdiqlash kodi",
-                "kodni ayt", "кодни айтинг", "кодни юборинг", "смс код", "код из смс", "назовите код",
-                "сообщите код", "продиктуйте код",
+                "kodni ayting", "kodni ayt ", "kodni aytib", "kodni yuboring", "kodni yozib yuboring", "kodni bering",
+                "kodni menga", "smsdagi kodni", "кодни айтинг", "кодни юборинг", "кодни беринг",
+                "назовите код", "сообщите код", "продиктуйте код", "скажите код", "отправьте код",
             ),
         ),
         Rule(
@@ -71,10 +73,16 @@ class ScamTextDetector(private val phishing: PhishingDetector = PhishingDetector
         ),
     )
 
-    fun analyze(text: String): TextAnalysis {
+    fun analyze(text: String, context: MessageContext = MessageContext()): TextAnalysis {
         val norm = normalize(text)
         var score = 0
         val reasons = mutableListOf<String>()
+
+        if (context.recentUnknownCall && isOneTimeCode(norm)) {
+            score += 55
+            reasons += "Notanish raqamdan qo'ng'iroqdan ${context.unknownCallMinutesAgo} daqiqa o'tib tasdiqlash kodi keldi. " +
+                "Agar o'sha odam kodni so'rasa — bu firibgar. Kodni HECH KIMGA aytmang."
+        }
 
         for (rule in rules) {
             if (rule.phrases.any { norm.contains(it) }) {
@@ -111,7 +119,14 @@ class ScamTextDetector(private val phishing: PhishingDetector = PhishingDetector
         return TextAnalysis(verdict, score, reasons.distinct(), urls)
     }
 
+    /** Bir martalik tasdiqlash kodi bor xabarmi (bank, to'lov tizimi, messenjer). */
+    fun isOneTimeCode(normalizedText: String): Boolean =
+        OTP_WORDS.any { normalizedText.contains(it) } && OTP_DIGITS.containsMatchIn(normalizedText)
+
     companion object {
+        private val OTP_WORDS = listOf("kod", "code", "код", "parol", "пароль", "otp", "tasdiqlash", "подтвержд")
+        private val OTP_DIGITS = Regex("""(?<!\d)\d{4,8}(?!\d)""")
+
         private val URL_REGEX = Regex(
             """(?i)\b(?:https?://|www\.)[^\s<>"']+|\b[a-z0-9][a-z0-9-]{1,62}(?:\.[a-z0-9-]{1,62})*\.(?:uz|ru|com|net|org|top|xyz|icu|click|online|site|live|shop|info|me|io|link|pw|tk)(?:/[^\s<>"']*)?""",
         )

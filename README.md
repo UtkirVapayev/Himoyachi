@@ -13,6 +13,7 @@ MVP'ning asosiy modullarini o'z ichiga oladi.
 | SMS va messenjer firibgarligi detektori (o'zbek lotin/kirill + rus) | `core/ScamTextDetector.kt`, `app/guard/ScamNotificationListener.kt` | Tayyor |
 | Yangi o'rnatilgan ilovalarni avtomatik tekshirish | `app/work/NewAppScanWorker.kt` | Tayyor |
 | Xabar yoki havolani qo'lda tekshirish | `app/ui/Screens.kt` | Tayyor |
+| Qo'ng'iroq himoyasi: yashirin, chet el va soxta raqamlar, firibgar raqamlar ro'yxati, "qo'ng'iroq + SMS kod" ssenariysi | `core/CallRules.kt`, `app/guard/CallGuardService.kt` | Tayyor |
 | Wi-Fi xavfsizligi (ochiq/WEP tarmoq, kirish sahifasi, "Shaxsiy DNS" tekshiruvi) va ogohlantirish | `core/WifiAssessment.kt`, `app/audit/WifiMonitor.kt` | Tayyor |
 | APK faylni o'rnatishdan oldin tekshirish ("Ochish/Ulashish → Himoyachi"), soxta nusxa va mashhur nom belgilari | `app/scanner/ApkInspector.kt`, `app/ui/ApkCheckActivity.kt` | Tayyor |
 | Maxfiylik maslahatchisi (qaysi ilova nimaga ruxsat olgan) | `core/PrivacyAdvisor.kt`, `app/ui/Screens.kt` | Tayyor |
@@ -35,6 +36,7 @@ Phishing.Database ──┘  → phish.bloom (~390 ming fishing domeni, ~1,4 MB,
 - **Mahalliy ro'yxatlar** — `data/threats/domains.txt` (fishing domenlar) va `sha256.txt` (zararli APK xeshlari).
   Faqat tasdiqlangan yozuvlarni, manbasi va sanasi bilan qo'shing.
 - **Oq ro'yxatlar** — `allowlist.txt`: domen va barcha subdomenlari hech qachon to'silmaydi (banklar, Google...);
+  `phones.txt`: tasdiqlangan firibgar telefon raqamlari (xalqaro formatda).
   `hosting.txt`: faqat domenning o'zi himoyalangan (pages.dev, github.io...), foydalanuvchi subdomenlari to'silishi mumkin.
 - **Imzo** — telefon faqat ilova ichidagi ochiq kalitga mos imzoli bazani qabul qiladi. Server yoki tarmoq
   buzilsa ham soxta baza o'tmaydi; eski versiyaga qaytarish ham rad etiladi.
@@ -47,7 +49,7 @@ Phishing.Database ──┘  → phish.bloom (~390 ming fishing domeni, ~1,4 MB,
 
 ```
 himoyachi/
-├── core/   Android'ga bog'liq bo'lmagan himoya mantiqi + 46 ta unit test
+├── core/   Android'ga bog'liq bo'lmagan himoya mantiqi + 57 ta unit test
 └── app/    Android ilova: skaner, VPN, bildirishnomalar, interfeys (Jetpack Compose)
 ```
 

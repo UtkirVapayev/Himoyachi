@@ -2,6 +2,7 @@ package uz.himoyachi.data
 
 import android.content.Context
 import uz.himoyachi.core.AppRiskEngine
+import uz.himoyachi.core.CallRules
 import uz.himoyachi.core.PhishingDetector
 import uz.himoyachi.core.ScamTextDetector
 import uz.himoyachi.core.ThreatFeed
@@ -21,6 +22,7 @@ class ThreatIntel(
     val domainCount: Int,
     val hashCount: Int,
     val knownHashes: Set<String>,
+    val callRules: CallRules,
 ) {
     companion object {
         fun load(context: Context): ThreatIntel {
@@ -43,6 +45,7 @@ class ThreatIntel(
                 domainCount = domains.size + (bloom?.count ?: 0),
                 hashCount = hashes.size,
                 knownHashes = hashes,
+                callRules = CallRules(feed?.phones.orEmpty()),
             )
         }
 

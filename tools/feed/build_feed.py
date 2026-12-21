@@ -205,6 +205,8 @@ def build(out: Path, key_pem: bytes, abuse_key: str | None, prev: Path | None = 
     HOSTING.update(read_list(DATA / "hosting.txt"))
     domains = set(read_list(DATA / "domains.txt"))
     hashes_ = set(read_list(DATA / "sha256.txt"))
+    phones = {p.replace(" ", "").replace("-", "") for p in read_list(DATA / "phones.txt")}
+    phones = {p for p in phones if re.fullmatch(r"\+\d{8,15}", p)}
     stats = {"local_domains": len(domains), "local_sha256": len(hashes_)}
 
     if abuse_key:
@@ -240,7 +242,8 @@ def build(out: Path, key_pem: bytes, abuse_key: str | None, prev: Path | None = 
         MAGIC, f"version: {version}", f"created: {now.strftime('%Y-%m-%dT%H:%M:%SZ')}", *bloom_lines,
         "[domains]", *sorted(domains), "[sha256]", *sorted(hashes_),
         "[allow]", *sorted(a for a in allow if DOMAIN_RE.match(a)),
-        "[allow-exact]", *sorted(h for h in HOSTING if DOMAIN_RE.match(h)), "",
+        "[allow-exact]", *sorted(h for h in HOSTING if DOMAIN_RE.match(h)),
+        "[phones]", *sorted(phones), "",
     ])
     gz = gzip.compress(text.encode(), mtime=0)
 
@@ -251,7 +254,7 @@ def build(out: Path, key_pem: bytes, abuse_key: str | None, prev: Path | None = 
 
     (out / "feed.txt.gz").write_bytes(gz)
     (out / "feed.sig").write_bytes(sig)
-    stats.update(version=version, domains=len(domains), sha256=len(hashes_), gz_bytes=len(gz))
+    stats.update(version=version, domains=len(domains), sha256=len(hashes_), phones=len(phones), gz_bytes=len(gz))
     (out / "feed-info.json").write_text(json.dumps(stats, ensure_ascii=False, indent=2))
     return stats
 

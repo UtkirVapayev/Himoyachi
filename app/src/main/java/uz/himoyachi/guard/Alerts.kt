@@ -10,6 +10,8 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import uz.himoyachi.R
 import uz.himoyachi.core.AppRisk
+import uz.himoyachi.core.CallAction
+import uz.himoyachi.core.CallVerdict
 import uz.himoyachi.core.TextAnalysis
 import uz.himoyachi.core.TextVerdict
 import uz.himoyachi.core.WifiAssessment
@@ -21,6 +23,7 @@ object Alerts {
     const val CH_PROTECTION = "protection"
     const val ID_VPN = 1
     const val ID_WIFI = 2
+    const val ID_CALL = 3
 
     fun createChannels(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java)
@@ -74,6 +77,25 @@ object Alerts {
             .setAutoCancel(true)
             .build(),
     )
+
+    fun callWarning(context: Context, v: CallVerdict) {
+        val title = if (v.action == CallAction.BLOCK) "Firibgar raqam bloklandi" else "Ehtiyot: shubhali qo'ng'iroq"
+        val body = (v.reasonsUz + "Hech kimga SMS kod, karta raqami yoki CVV aytmang — bank xodimi ularni hech qachon so'ramaydi. " +
+            "Shubha bo'lsa, go'shakni qo'yib, bankning rasmiy raqamiga o'zingiz qo'ng'iroq qiling.").joinToString("\n\n")
+        post(
+            context, ID_CALL,
+            NotificationCompat.Builder(context, CH_THREATS)
+                .setSmallIcon(R.drawable.ic_shield)
+                .setContentTitle(title + (v.number?.let { ": $it" } ?: ""))
+                .setContentText(v.reasonsUz.firstOrNull())
+                .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setCategory(NotificationCompat.CATEGORY_CALL)
+                .setContentIntent(openApp(context))
+                .setAutoCancel(true)
+                .build(),
+        )
+    }
 
     fun phishingBlocked(context: Context, domain: String) = post(
         context, domain.hashCode(),
