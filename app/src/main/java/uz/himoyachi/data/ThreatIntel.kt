@@ -24,16 +24,23 @@ class ThreatIntel(
 ) {
     companion object {
         fun load(context: Context): ThreatIntel {
-            val feed = FeedStore(context).load()
+            val store = FeedStore(context)
+            val feed = store.load()
+            val bloom = store.loadBloom()
             val hashes = readList(context, "malware_sha256.txt").map { it.lowercase() }.toSet() + feed?.sha256.orEmpty()
             val domains = readList(context, "phishing_domains.txt").toSet() + feed?.domains.orEmpty()
-            val phishing = PhishingDetector(blockedDomains = domains)
+            val phishing = PhishingDetector(
+                blockedDomains = domains,
+                officialDomains = PhishingDetector.DEFAULT_OFFICIAL_DOMAINS + feed?.allow.orEmpty(),
+                bloom = bloom,
+                exactAllow = feed?.allowExact.orEmpty(),
+            )
             return ThreatIntel(
                 riskEngine = AppRiskEngine(knownMalwareHashes = hashes),
                 phishing = phishing,
                 scamText = ScamTextDetector(phishing),
                 feed = feed,
-                domainCount = domains.size,
+                domainCount = domains.size + (bloom?.count ?: 0),
                 hashCount = hashes.size,
                 knownHashes = hashes,
             )

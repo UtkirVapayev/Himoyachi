@@ -30,6 +30,13 @@ data class ThreatFeed(
     val created: String,
     val domains: Set<String>,
     val sha256: Set<String>,
+    /** Hech qachon to'silmaydigan domenlar (serverdagi oq ro'yxat). */
+    val allow: Set<String> = emptySet(),
+    /** Faqat o'zi himoyalangan domenlar (xostinglar): subdomenlari to'silishi mumkin. */
+    val allowExact: Set<String> = emptySet(),
+    /** Bloom filtri fayli (phish.bloom) SHA-256 xeshi: fayl imzolangan baza orqali tasdiqlanadi. */
+    val bloomSha256: String? = null,
+    val bloomCount: Int = 0,
 )
 
 object ThreatFeedFormat {
@@ -47,6 +54,10 @@ object ThreatFeedFormat {
         var created = ""
         val domains = HashSet<String>()
         val hashes = HashSet<String>()
+        val allow = HashSet<String>()
+        val allowExact = HashSet<String>()
+        var bloomSha: String? = null
+        var bloomCount = 0
         var section = ""
 
         for (line in lines) {
@@ -57,23 +68,34 @@ object ThreatFeedFormat {
                     version = line.substringAfter(':').trim().toLongOrNull() ?: -1
                 section.isEmpty() && line.startsWith("created:") ->
                     created = line.substringAfter(':').trim()
+                section.isEmpty() && line.startsWith("bloom-sha256:") ->
+                    bloomSha = line.substringAfter(':').trim().lowercase().takeIf { SHA256.matches(it) }
+                section.isEmpty() && line.startsWith("bloom-count:") ->
+                    bloomCount = line.substringAfter(':').trim().toIntOrNull() ?: 0
+                section == "[allow]" -> line.lowercase().trimEnd('.').let { if (DOMAIN.matches(it)) allow += it }
+                section == "[allow-exact]" -> line.lowercase().trimEnd('.').let { if (DOMAIN.matches(it)) allowExact += it }
                 section == "[domains]" -> line.lowercase().trimEnd('.').let { if (DOMAIN.matches(it)) domains += it }
                 section == "[sha256]" -> line.lowercase().let { if (SHA256.matches(it)) hashes += it }
                 // Noma'lum bo'limlar e'tiborsiz qoldiriladi: kelajakdagi versiyalar bilan moslik.
             }
         }
         require(version > 0) { "Versiya ko'rsatilmagan" }
-        return ThreatFeed(version, created, domains, hashes)
+        return ThreatFeed(version, created, domains, hashes, allow, allowExact, bloomSha, bloomCount)
     }
 
     fun serialize(feed: ThreatFeed): String = buildString {
         appendLine(MAGIC)
         appendLine("version: ${feed.version}")
         appendLine("created: ${feed.created}")
+        feed.bloomSha256?.let { appendLine("bloom-sha256: $it"); appendLine("bloom-count: ${feed.bloomCount}") }
         appendLine("[domains]")
         feed.domains.sorted().forEach { appendLine(it) }
         appendLine("[sha256]")
         feed.sha256.sorted().forEach { appendLine(it) }
+        appendLine("[allow]")
+        feed.allow.sorted().forEach { appendLine(it) }
+        appendLine("[allow-exact]")
+        feed.allowExact.sorted().forEach { appendLine(it) }
     }
 
     /** Gzip'ni hajm chegarasi bilan ochadi ("siqilgan bomba"dan himoya). */

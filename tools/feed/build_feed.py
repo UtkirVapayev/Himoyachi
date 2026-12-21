@@ -7,10 +7,14 @@ Manbalar:
   2. abuse.ch URLhaus — zararli fayl tarqatayotgan domenlar (ABUSECH_AUTH_KEY bo'lsa).
   3. abuse.ch MalwareBazaar — so'nggi Android (APK) zararli fayllar xeshlari
      (ABUSECH_AUTH_KEY bo'lsa).
+  4. Phishing.Database (MIT) — faol fishing domenlari. Ular juda ko'p bo'lgani uchun
+     alohida Bloom filtri faylida (phish.bloom) beriladi; uning SHA-256 xeshi
+     imzolangan bazaga yoziladi. Filtr kuniga bir marta qayta quriladi (--prev).
 abuse.ch ma'lumotlari CC0 litsenziyasi ostida, kalit bepul: https://auth.abuse.ch/
 
 Natija (--out papkasida):
-  feed.txt.gz — siqilgan baza;   feed.sig — uning ECDSA P-256 imzosi (DER).
+  feed.txt.gz — siqilgan baza;   feed.sig — uning ECDSA P-256 imzosi (DER);
+  phish.bloom — fishing domenlari Bloom filtri.
 
 Foydalanish:
   python build_feed.py --out public/              # FEED_SIGNING_KEY muhit o'zgaruvchisida PEM
@@ -20,6 +24,9 @@ import argparse
 import csv
 import datetime as dt
 import gzip
+import hashlib
+import math
+import struct
 import io
 import ipaddress
 import json
@@ -119,14 +126,83 @@ def bazaar_apk_hashes(key: str, limit: int = 1000) -> set[str]:
     return {e["sha256_hash"].lower() for e in resp.get("data", []) if e.get("sha256_hash")}
 
 
+PHISHING_DB = "https://raw.githubusercontent.com/mitchellkrogza/Phishing.Database/master/phishing-domains-ACTIVE.txt"
+BLOOM_FP = 1e-6
+BLOOM_MAX_AGE_H = 23
+
+
+def normalize(domain: str) -> str:
+    """core/PhishingDetector.normalize bilan bir xil bo'lishi shart."""
+    d = domain.strip().lower().rstrip(".")
+    return d[4:] if d.startswith("www.") else d
+
+
+def bloom_build(domains: list[str], p: float = BLOOM_FP) -> bytes:
+    """core/DomainBloom.kt bilan bayt-bayt mos Bloom filtri."""
+    n = max(len(domains), 1)
+    m = max(8, math.ceil(-n * math.log(p) / (math.log(2) ** 2)))
+    k = min(32, max(1, round(m / n * math.log(2))))
+    bits = bytearray((m + 7) // 8)
+    mask = (1 << 64) - 1
+    for d in domains:
+        h = hashlib.sha256(normalize(d).encode()).digest()
+        h1, h2 = struct.unpack(">QQ", h[:16])
+        for i in range(k):
+            j = ((h1 + i * h2) & mask) % m
+            bits[j >> 3] |= 1 << (j & 7)
+    return b"HBLM" + struct.pack(">BBIQ", 1, k, len(domains), m) + bytes(bits)
+
+
+def bloom_contains(blob: bytes, domain: str) -> bool:
+    _, k, _, m = struct.unpack(">BBIQ", blob[4:18])
+    bits = blob[18:]
+    h1, h2 = struct.unpack(">QQ", hashlib.sha256(normalize(domain).encode()).digest()[:16])
+    mask = (1 << 64) - 1
+    return all(bits[(j := ((h1 + i * h2) & mask) % m) >> 3] & (1 << (j & 7)) for i in range(k))
+
+
+def phishing_bloom(allow: set[str], prev: Path | None, stats: dict) -> tuple[bytes, int] | None:
+    """Yangi filtr yoki (24 soat ichida qurilgan bo'lsa) avvalgisini qaytaradi.
+
+    Filtr kamdan-kam o'zgarsa, telefonlar uni har 6 soatda emas, kuniga bir marta yuklaydi.
+    """
+    if prev and (prev / "phish.bloom").exists() and (prev / "feed-info.json").exists():
+        info = json.loads((prev / "feed-info.json").read_text())
+        built = info.get("bloom_built")
+        if built and (dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(built)).total_seconds() < BLOOM_MAX_AGE_H * 3600:
+            stats.update(bloom_built=built, bloom_reused=True)
+            return (prev / "phish.bloom").read_bytes(), int(info.get("bloom_count", 0))
+    try:
+        raw = http(PHISHING_DB, timeout=120).decode("utf-8", "replace")
+    except Exception as e:
+        log(f"OGOHLANTIRISH: Phishing.Database yuklanmadi: {type(e).__name__}: {e}")
+        return None
+    domains = sorted({normalize(x) for x in raw.splitlines() if x.strip() and not x.startswith("#")})
+    before = len(domains)
+    domains = [d for d in domains if DOMAIN_RE.match(d) and not allowed(d, allow)]
+    stats.update(bloom_source=before, bloom_dropped=before - len(domains),
+                 bloom_built=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), bloom_reused=False)
+    return bloom_build(domains), len(domains)
+
+
+HOSTING: set[str] = set()
+
+
 def allowed(domain: str, allow: set[str]) -> bool:
-    """Domen yoki uning ota-domeni oq ro'yxatda bo'lsa True (to'sib bo'lmaydi)."""
+    """To'sib bo'lmaydigan domenmi.
+
+    allowlist.txt — domen va BARCHA subdomenlari himoyalangan (ishonchli tashkilotlar);
+    hosting.txt  — faqat domenning o'zi (foydalanuvchi subdomenlari to'silishi mumkin).
+    """
+    if domain in HOSTING:
+        return True
     parts = domain.split(".")
     return any(".".join(parts[i:]) in allow for i in range(len(parts)))
 
 
-def build(out: Path, key_pem: bytes, abuse_key: str | None) -> dict:
+def build(out: Path, key_pem: bytes, abuse_key: str | None, prev: Path | None = None, with_bloom: bool = True) -> dict:
     allow = set(read_list(DATA / "allowlist.txt"))
+    HOSTING.update(read_list(DATA / "hosting.txt"))
     domains = set(read_list(DATA / "domains.txt"))
     hashes_ = set(read_list(DATA / "sha256.txt"))
     stats = {"local_domains": len(domains), "local_sha256": len(hashes_)}
@@ -149,11 +225,22 @@ def build(out: Path, key_pem: bytes, abuse_key: str | None) -> dict:
     stats["dropped_allowlisted_or_invalid"] = before - len(domains)
     hashes_ = {h for h in hashes_ if SHA_RE.match(h)}
 
+    out.mkdir(parents=True, exist_ok=True)
+    bloom_lines = []
+    bloom = phishing_bloom(allow, prev, stats) if with_bloom else None
+    if bloom:
+        blob, count = bloom
+        (out / "phish.bloom").write_bytes(blob)
+        bloom_lines = [f"bloom-sha256: {hashlib.sha256(blob).hexdigest()}", f"bloom-count: {count}"]
+        stats.update(bloom_count=count, bloom_bytes=len(blob))
+
     now = dt.datetime.now(dt.timezone.utc)
     version = int(now.strftime("%Y%m%d%H%M"))
     text = "\n".join([
-        MAGIC, f"version: {version}", f"created: {now.strftime('%Y-%m-%dT%H:%M:%SZ')}",
-        "[domains]", *sorted(domains), "[sha256]", *sorted(hashes_), "",
+        MAGIC, f"version: {version}", f"created: {now.strftime('%Y-%m-%dT%H:%M:%SZ')}", *bloom_lines,
+        "[domains]", *sorted(domains), "[sha256]", *sorted(hashes_),
+        "[allow]", *sorted(a for a in allow if DOMAIN_RE.match(a)),
+        "[allow-exact]", *sorted(h for h in HOSTING if DOMAIN_RE.match(h)), "",
     ])
     gz = gzip.compress(text.encode(), mtime=0)
 
@@ -162,7 +249,6 @@ def build(out: Path, key_pem: bytes, abuse_key: str | None) -> dict:
         raise SystemExit("Imzo kaliti ECDSA P-256 bo'lishi kerak")
     sig = key.sign(gz, ec.ECDSA(hashes.SHA256()))
 
-    out.mkdir(parents=True, exist_ok=True)
     (out / "feed.txt.gz").write_bytes(gz)
     (out / "feed.sig").write_bytes(sig)
     stats.update(version=version, domains=len(domains), sha256=len(hashes_), gz_bytes=len(gz))
@@ -188,6 +274,8 @@ def main():
     ap.add_argument("--out", type=Path)
     ap.add_argument("--generate-key", action="store_true")
     ap.add_argument("--key-file", type=Path, help="PEM fayl (yo'q bo'lsa FEED_SIGNING_KEY o'zgaruvchisi)")
+    ap.add_argument("--prev", type=Path, help="Avvalgi e'lon qilingan baza papkasi (Bloom filtrini qayta ishlatish uchun)")
+    ap.add_argument("--no-bloom", action="store_true", help="Phishing.Database'siz (testlar uchun)")
     a = ap.parse_args()
     if a.generate_key:
         return generate_key()
@@ -196,7 +284,7 @@ def main():
     pem = a.key_file.read_bytes() if a.key_file else os.environ.get("FEED_SIGNING_KEY", "").encode()
     if not pem.strip():
         raise SystemExit("Imzo kaliti yo'q: FEED_SIGNING_KEY secret'ini qo'shing (README'ga qarang)")
-    stats = build(a.out, pem, os.environ.get("ABUSECH_AUTH_KEY", "").strip() or None)
+    stats = build(a.out, pem, os.environ.get("ABUSECH_AUTH_KEY", "").strip() or None, a.prev, not a.no_bloom)
     print(json.dumps(stats, ensure_ascii=False))
 
 

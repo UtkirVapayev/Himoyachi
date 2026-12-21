@@ -1,0 +1,27 @@
+# Foydalanuvchilar o'z saytini ochadigan xostinglar.
+# Faqat domenning O'ZI himoyalanadi (masalan, pages.dev). Uning subdomenlari
+# (masalan, uzcard-login.pages.dev) fishing bo'lsa to'sib qo'yiladi.
+github.io
+githubusercontent.com
+pages.dev
+workers.dev
+r2.dev
+amazonaws.com
+cloudfront.net
+windows.net
+azureedge.net
+sharepoint.com
+firebaseapp.com
+web.app
+netlify.app
+vercel.app
+herokuapp.com
+blogspot.com
+weebly.com
+wixsite.com
+000webhostapp.com
+glitch.me
+replit.app
+duckdns.org
+ngrok-free.app
+translate.goog
