@@ -63,6 +63,15 @@ keyinchalik server tomonda ham qayta ishlatish mumkin.
 
 Testlar: `./gradlew :core:test`
 
+## Yangilash (oldingisini o'chirmasdan)
+
+CI har bir APK'ni bir xil doimiy kalit bilan imzolaydi va versiya raqamini oshiradi, shuning uchun
+yangi APK eskisining ustidan o'rnatiladi. Buning uchun GitHub Secrets'da `APP_SIGNING` bo'lishi kerak
+(1-qator — parol, 2-qator — base64 PKCS12 kalit, alias `himoyachi`).
+
+**Bu kalitni yo'qotmang:** Google Play'ga chiqarilgan ilovani faqat shu kalit bilan yangilash mumkin.
+Uni xavfsiz joyda (masalan, parollar menejerida) zaxira qilib saqlang.
+
 ## Birinchi ishga tushirishda
 
 - **Bildirishnomalar** ruxsatini bering — ogohlantirishlar shu orqali keladi.
