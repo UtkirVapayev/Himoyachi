@@ -3,6 +3,8 @@ package uz.himoyachi.ui
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,25 +13,43 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccessibilityNew
+import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Contacts
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Forum
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.PrivacyTip
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.VpnLock
+import androidx.compose.material.icons.filled.Sms
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -40,7 +60,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -51,26 +70,26 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import uz.himoyachi.R
+import uz.himoyachi.core.AppProfile
 import uz.himoyachi.core.AppRisk
 import uz.himoyachi.core.DeviceCheck
-import uz.himoyachi.core.OverallStatus
+import uz.himoyachi.core.PrivacyGroup
 import uz.himoyachi.core.RiskLevel
-import uz.himoyachi.core.TextVerdict
 import uz.himoyachi.vpn.DnsFilterVpnService
 
-private val Green = Color(0xFF1E8E3E)
-private val Amber = Color(0xFFE37400)
-private val Red = Color(0xFFD93025)
-
-@Composable
-fun HimoyachiTheme(content: @Composable () -> Unit) = MaterialTheme(
-    colorScheme = lightColorScheme(primary = Color(0xFF0B5FFF)),
-    content = content,
-)
+private enum class Tab(val title: String, val icon: ImageVector) {
+    STATUS("Holat", Icons.Filled.Shield),
+    APPS("Ilovalar", Icons.Filled.Apps),
+    PRIVACY("Maxfiylik", Icons.Filled.PrivacyTip),
+    PROTECTION("Himoya", Icons.Filled.Language),
+}
 
 @Composable
 fun HimoyachiScreen(
@@ -80,129 +99,405 @@ fun HimoyachiScreen(
     onOpen: (Intent) -> Unit,
 ) {
     val state by vm.state.collectAsState()
+    val vpnOn by DnsFilterVpnService.running.collectAsState()
     var tab by rememberSaveable { mutableIntStateOf(0) }
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
-            NavigationBar {
-                NavigationBarItem(tab == 0, { tab = 0 }, { Icon(Icons.Filled.Shield, null) }, label = { Text("Holat") })
-                NavigationBarItem(tab == 1, { tab = 1 }, { Icon(Icons.Filled.Apps, null) }, label = { Text("Ilovalar") })
-                NavigationBarItem(tab == 2, { tab = 2 }, { Icon(Icons.Filled.VpnLock, null) }, label = { Text("Himoya") })
+            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                Tab.entries.forEachIndexed { i, t ->
+                    NavigationBarItem(
+                        selected = tab == i, onClick = { tab = i },
+                        icon = { Icon(t.icon, null) }, label = { Text(t.title) },
+                    )
+                }
             }
         },
     ) { padding ->
         Box(Modifier.padding(padding)) {
-            when (tab) {
-                0 -> StatusTab(state, onScan = vm::scan, onFix = { id -> vm.auditor.fixIntent(id)?.let(onOpen) })
-                1 -> AppsTab(state.apps, onOpen)
-                else -> ProtectionTab(state, onStartVpn, onStopVpn, onOpen, vm::checkText)
+            when (Tab.entries[tab]) {
+                Tab.STATUS -> StatusTab(
+                    state, vpnOn,
+                    onScan = vm::scan,
+                    onFix = { id -> vm.auditor.fixIntent(id)?.let(onOpen) },
+                    onGoTo = { tab = it.ordinal },
+                )
+                Tab.APPS -> AppsTab(state.apps, onOpen)
+                Tab.PRIVACY -> PrivacyTab(state.privacy, onOpen)
+                Tab.PROTECTION -> ProtectionTab(state, vpnOn, onStartVpn, onStopVpn, onOpen, vm::checkText)
             }
         }
     }
 }
 
+/* ---------------------------------- Holat ---------------------------------- */
+
 @Composable
-private fun StatusTab(state: UiState, onScan: () -> Unit, onFix: (String) -> Unit) {
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+private fun StatusTab(state: UiState, vpnOn: Boolean, onScan: () -> Unit, onFix: (String) -> Unit, onGoTo: (Tab) -> Unit) {
+    val failing = state.checks.filterNot { it.passed }
+    val passed = state.checks.filter { it.passed }
+    val dangerous = state.apps.count { it.level >= RiskLevel.HIGH }
+    var showPassed by rememberSaveable { mutableStateOf(false) }
+
+    LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
+        item { StatusHeader(state, vpnOn, onScan, onGoTo) }
         item {
-            val summary = state.summary
-            val color = when (summary?.status) {
-                OverallStatus.PROTECTED -> Green
-                OverallStatus.ATTENTION -> Amber
-                OverallStatus.DANGER -> Red
-                null -> MaterialTheme.colorScheme.primary
-            }
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.size(160.dp).background(color.copy(alpha = 0.12f), CircleShape), contentAlignment = Alignment.Center) {
-                    if (state.scanning || summary == null) {
-                        CircularProgressIndicator(color = color)
-                    } else {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("${summary.score}", fontSize = 48.sp, fontWeight = FontWeight.Bold, color = color)
-                            Text(summary.status.labelUz, color = color)
-                        }
-                    }
-                }
-                Spacer(Modifier.height(12.dp))
-                Text(summary?.headlineUz ?: "Telefon tekshirilmoqda…", style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(8.dp))
-                Button(onClick = onScan, enabled = !state.scanning) { Text("Qayta tekshirish") }
+            Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                StatTile("Ilovalar", state.apps.count { !it.profile.isSystemApp }.toString(), MaterialTheme.colorScheme.primary, Modifier.weight(1f)) { onGoTo(Tab.APPS) }
+                StatTile("Xavfli", dangerous.toString(), if (dangerous > 0) Brand.Danger else Brand.Safe, Modifier.weight(1f)) { onGoTo(Tab.APPS) }
+                StatTile("Tavsiyalar", failing.size.toString(), if (failing.isNotEmpty()) Brand.Warning else Brand.Safe, Modifier.weight(1f)) {}
             }
         }
-        item { Text("Qurilma sozlamalari", style = MaterialTheme.typography.titleMedium) }
-        items(state.checks, key = { it.id }) { check -> CheckRow(check) { onFix(check.id) } }
+        if (failing.isNotEmpty()) {
+            item { SectionTitle("Tuzatish kerak", Modifier.padding(horizontal = 16.dp)) }
+            items(failing, key = { it.id }) { c ->
+                FailingCheckCard(c, { onFix(c.id) }, Modifier.padding(horizontal = 16.dp, vertical = 5.dp))
+            }
+        }
+        if (passed.isNotEmpty()) {
+            item {
+                Row(
+                    Modifier.fillMaxWidth().clickable { showPassed = !showPassed }.padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    SectionTitle("Joyida (${passed.size})", Modifier.weight(1f))
+                    Icon(if (showPassed) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null)
+                }
+            }
+            if (showPassed) items(passed, key = { it.id }) { c ->
+                Row(Modifier.padding(horizontal = 20.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.CheckCircle, null, tint = Brand.Safe, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Text(c.titleUz, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
     }
 }
 
 @Composable
-private fun CheckRow(check: DeviceCheck, onFix: () -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.Top) {
-            Icon(
-                if (check.passed) Icons.Filled.CheckCircle else Icons.Filled.Warning, null,
-                tint = if (check.passed) Green else Amber,
-            )
+private fun StatusHeader(state: UiState, vpnOn: Boolean, onScan: () -> Unit, onGoTo: (Tab) -> Unit) {
+    val summary = state.summary
+    Column(
+        Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
+            .background(Brand.headerGradient)
+            .statusBarsPadding()
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Image(painterResource(R.drawable.ic_logo), null, Modifier.size(32.dp))
+            Spacer(Modifier.width(10.dp))
+            Text("Himoyachi", color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.height(20.dp))
+        val busy = state.scanning || summary == null
+        ScoreRing(
+            score = if (busy) null else summary?.score,
+            color = if (busy) Brand.Teal else summary?.status.color(),
+            label = if (busy) "Tekshirilmoqda" else summary?.status?.labelUz.orEmpty(),
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            summary?.headlineUz ?: "Telefoningiz tekshirilmoqda…",
+            color = Color.White, style = MaterialTheme.typography.titleMedium,
+        )
+        Spacer(Modifier.height(14.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            StatusChip("Veb himoya", vpnOn) { onGoTo(Tab.PROTECTION) }
+            StatusChip("Xabarlar", state.listenerEnabled) { onGoTo(Tab.PROTECTION) }
+        }
+        Spacer(Modifier.height(16.dp))
+        Button(
+            onClick = onScan, enabled = !state.scanning,
+            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Brand.Navy),
+        ) { Text(if (state.scanning) "Tekshirilmoqda…" else "Qayta tekshirish", fontWeight = FontWeight.SemiBold) }
+    }
+}
+
+@Composable
+private fun StatusChip(label: String, on: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.12f)).clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(8.dp).clip(RoundedCornerShape(50)).background(if (on) Brand.Teal else Color.White.copy(alpha = 0.4f)))
+        Spacer(Modifier.width(8.dp))
+        Text("$label: ${if (on) "yoqilgan" else "o'chiq"}", color = Color.White, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+@Composable
+private fun StatTile(label: String, value: String, color: Color, modifier: Modifier, onClick: () -> Unit) {
+    Card(modifier.clickable(onClick = onClick), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+        Column(Modifier.padding(14.dp)) {
+            Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = color)
+            Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun FailingCheckCard(check: DeviceCheck, onFix: () -> Unit, modifier: Modifier) {
+    val tint = if (check.weight >= 20) Brand.Danger else Brand.Warning
+    Card(modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+        Row(Modifier.padding(14.dp)) {
+            IconBadge(Icons.Filled.Warning, tint, 40.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(check.titleUz, fontWeight = FontWeight.SemiBold)
-                if (!check.passed) {
-                    Text(check.adviceUz, style = MaterialTheme.typography.bodySmall)
-                    TextButton(onClick = onFix, contentPadding = PaddingValues(0.dp)) { Text("Tuzatish") }
-                }
+                Spacer(Modifier.height(2.dp))
+                Text(check.adviceUz, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                TextButton(onClick = onFix, contentPadding = PaddingValues(0.dp)) { Text("Tuzatish →") }
             }
         }
     }
 }
 
+/* --------------------------------- Ilovalar -------------------------------- */
+
 @Composable
 private fun AppsTab(apps: List<AppRisk>, onOpen: (Intent) -> Unit) {
+    val userApps = apps.filterNot { it.profile.isSystemApp }
+    val risky = apps.filter { it.level >= RiskLevel.LOW }
     var showAll by rememberSaveable { mutableStateOf(false) }
-    val visible = if (showAll) apps.filterNot { it.profile.isSystemApp } else apps.filter { it.level >= RiskLevel.LOW }
+    val visible = if (showAll) userApps else risky
 
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyColumn(Modifier.statusBarsPadding(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    if (showAll) "Barcha ilovalar (${visible.size})" else "E'tibor talab qiladi (${visible.size})",
-                    style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f),
-                )
-                TextButton(onClick = { showAll = !showAll }) { Text(if (showAll) "Faqat xavflilar" else "Hammasi") }
+            Text("Ilovalar", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(
+                "Har bir ilova xavf belgilariga tekshirildi. Bosib, sababini ko'ring.",
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(selected = !showAll, onClick = { showAll = false }, label = { Text("E'tibor talab qiladi (${risky.size})") })
+                FilterChip(selected = showAll, onClick = { showAll = true }, label = { Text("Hammasi (${userApps.size})") })
             }
-            if (visible.isEmpty()) Text("Shubhali ilova topilmadi.", color = Green)
         }
-        items(visible, key = { it.profile.packageName }) { risk -> AppRow(risk, onOpen) }
+        if (visible.isEmpty()) item {
+            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Brand.Safe.copy(alpha = 0.1f))) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.CheckCircle, null, tint = Brand.Safe)
+                    Spacer(Modifier.width(12.dp))
+                    Text("Shubhali ilova topilmadi", color = Brand.Safe, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+        items(visible, key = { it.profile.packageName }) { AppRow(it, onOpen) }
     }
 }
 
 @Composable
 private fun AppRow(risk: AppRisk, onOpen: (Intent) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
-    val color = when (risk.level) {
-        RiskLevel.SAFE -> Green
-        RiskLevel.LOW, RiskLevel.MEDIUM -> Amber
-        RiskLevel.HIGH, RiskLevel.CRITICAL -> Red
-    }
-    Card(Modifier.fillMaxWidth().clickable { expanded = !expanded }) {
-        Column(Modifier.padding(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(risk.profile.label, fontWeight = FontWeight.SemiBold)
-                    Text(risk.profile.packageName, style = MaterialTheme.typography.bodySmall)
-                }
-                Text(risk.level.labelUz, color = color, fontWeight = FontWeight.SemiBold)
+    val color = risk.level.color()
+    Card(
+        Modifier.fillMaxWidth().clickable { expanded = !expanded },
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    ) {
+        Row(Modifier.padding(12.dp)) {
+            Box(Modifier.width(4.dp).height(40.dp).clip(RoundedCornerShape(2.dp)).background(color))
+            Spacer(Modifier.width(10.dp))
+            AppIcon(risk.profile.packageName)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(risk.profile.label, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                Text(
+                    risk.profile.packageName, style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+                )
             }
-            if (expanded) {
+            Pill(risk.level.labelUz, color)
+        }
+        AnimatedVisibility(expanded) {
+            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Spacer(Modifier.height(8.dp))
-                risk.findings.forEach { Text("• ${it.messageUz}", style = MaterialTheme.typography.bodySmall) }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (!risk.profile.isSystemApp) {
-                        TextButton(onClick = {
-                            onOpen(Intent(Intent.ACTION_DELETE, Uri.parse("package:${risk.profile.packageName}")))
-                        }) { Text("O'chirish", color = Red) }
+                if (risk.findings.isEmpty()) {
+                    Text("Xavf belgilari topilmadi.", style = MaterialTheme.typography.bodySmall)
+                }
+                risk.findings.forEach { f ->
+                    Row(Modifier.padding(vertical = 3.dp)) {
+                        Text("•", color = color, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.width(8.dp))
+                        Text(f.messageUz, style = MaterialTheme.typography.bodySmall)
                     }
-                    TextButton(onClick = {
-                        onOpen(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${risk.profile.packageName}")))
-                    }) { Text("Ruxsatlar") }
+                }
+                Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (!risk.profile.isSystemApp) {
+                        OutlinedButton(onClick = {
+                            onOpen(Intent(Intent.ACTION_DELETE, Uri.parse("package:${risk.profile.packageName}")))
+                        }) { Text("O'chirish", color = Brand.Danger) }
+                    }
+                    TextButton(onClick = { onOpen(appSettings(risk.profile.packageName)) }) { Text("Ruxsatlar") }
+                }
+            }
+        }
+    }
+}
+
+/* -------------------------------- Maxfiylik -------------------------------- */
+
+private fun PrivacyGroup.icon(): ImageVector = when (this) {
+    PrivacyGroup.ACCESSIBILITY -> Icons.Filled.AccessibilityNew
+    PrivacyGroup.SMS -> Icons.Filled.Sms
+    PrivacyGroup.OVERLAY -> Icons.Filled.Layers
+    PrivacyGroup.NOTIFICATIONS -> Icons.Filled.Notifications
+    PrivacyGroup.DEVICE_ADMIN -> Icons.Filled.AdminPanelSettings
+    PrivacyGroup.MICROPHONE -> Icons.Filled.Mic
+    PrivacyGroup.CAMERA -> Icons.Filled.PhotoCamera
+    PrivacyGroup.LOCATION -> Icons.Filled.LocationOn
+    PrivacyGroup.CONTACTS -> Icons.Filled.Contacts
+    PrivacyGroup.CALL_LOG -> Icons.Filled.Call
+}
+
+private fun PrivacyGroup.settingsIntent(): Intent? = when (this) {
+    PrivacyGroup.ACCESSIBILITY -> Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+    PrivacyGroup.NOTIFICATIONS -> Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+    PrivacyGroup.DEVICE_ADMIN -> Intent(Settings.ACTION_SECURITY_SETTINGS)
+    else -> null
+}
+
+@Composable
+private fun PrivacyTab(privacy: Map<PrivacyGroup, List<AppProfile>>, onOpen: (Intent) -> Unit) {
+    LazyColumn(Modifier.statusBarsPadding(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        item {
+            Text("Maxfiylik", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(
+                "Qaysi ilova nimaga ruxsat olgan. Tanimagan ilovangiz bo'lsa, ruxsatini oling yoki o'chiring.",
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(4.dp))
+        }
+        val sensitive = PrivacyGroup.entries.filter { it.sensitive }
+        val regular = PrivacyGroup.entries.filterNot { it.sensitive }
+        item { SectionTitle("Eng xavfli huquqlar") }
+        items(sensitive) { g -> PrivacyGroupCard(g, privacy[g].orEmpty(), onOpen) }
+        item { SectionTitle("Shaxsiy ma'lumotlar") }
+        items(regular) { g -> PrivacyGroupCard(g, privacy[g].orEmpty(), onOpen) }
+    }
+}
+
+@Composable
+private fun PrivacyGroupCard(group: PrivacyGroup, apps: List<AppProfile>, onOpen: (Intent) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    val tint = when {
+        apps.isEmpty() -> Brand.Safe
+        group.sensitive -> Brand.Warning
+        else -> MaterialTheme.colorScheme.primary
+    }
+    Card(
+        Modifier.fillMaxWidth().clickable(enabled = apps.isNotEmpty()) { expanded = !expanded },
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    ) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconBadge(group.icon(), tint, 40.dp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(group.titleUz, fontWeight = FontWeight.SemiBold)
+                Text(group.descriptionUz, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Pill(if (apps.isEmpty()) "Hech biri" else "${apps.size} ta", tint)
+        }
+        AnimatedVisibility(expanded) {
+            Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 12.dp)) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                apps.forEach { app ->
+                    Row(
+                        Modifier.fillMaxWidth().clickable { onOpen(group.settingsIntent() ?: appSettings(app.packageName)) }
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        AppIcon(app.packageName, 32.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Text(app.label, Modifier.weight(1f), maxLines = 1)
+                        Text("Boshqarish", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/* ---------------------------------- Himoya --------------------------------- */
+
+@Composable
+private fun ProtectionTab(
+    state: UiState,
+    vpnOn: Boolean,
+    onStartVpn: () -> Unit,
+    onStopVpn: () -> Unit,
+    onOpen: (Intent) -> Unit,
+    onCheckText: (String) -> Unit,
+) {
+    val blocked by DnsFilterVpnService.blockedCount.collectAsState()
+    var input by rememberSaveable { mutableStateOf("") }
+
+    LazyColumn(Modifier.statusBarsPadding(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item {
+            Text("Himoya", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(
+                "Doimiy ishlaydigan himoya qatlamlari.",
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        item {
+            ProtectionCard(
+                icon = Icons.Filled.Language, on = vpnOn,
+                title = "Veb himoya",
+                text = "Fishing va soxta bank saytlarini barcha ilovalarda to'sadi. Trafigingiz hech qayerga yuborilmaydi.",
+                footer = if (vpnOn) "Bu seansda to'silgan saytlar: $blocked" else
+                    "Eslatma: \"Shaxsiy DNS\" qo'lda yozilgan server bilan yoqilgan bo'lsa, veb himoya ishlamaydi.",
+            ) { Switch(checked = vpnOn, onCheckedChange = { if (it) onStartVpn() else onStopVpn() }) }
+        }
+        item {
+            ProtectionCard(
+                icon = Icons.Filled.Forum, on = state.listenerEnabled,
+                title = "Xabarlar himoyasi",
+                text = "SMS, Telegram va WhatsApp'dagi firibgar xabarlarni aniqlaydi. Matn faqat telefoningizda tahlil qilinadi.",
+                footer = null,
+            ) {
+                if (state.listenerEnabled) Pill("Yoqilgan", Brand.Safe)
+                else OutlinedButton(onClick = { onOpen(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }) { Text("Yoqish") }
+            }
+        }
+        item {
+            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                Column(Modifier.padding(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconBadge(Icons.Filled.Search, MaterialTheme.colorScheme.primary, 40.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Column {
+                            Text("Xabar yoki havolani tekshirish", fontWeight = FontWeight.SemiBold)
+                            Text(
+                                "Shubhali xabarni nusxalab, shu yerga qo'ying",
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    OutlinedTextField(
+                        value = input, onValueChange = { input = it },
+                        modifier = Modifier.fillMaxWidth(), minLines = 3, shape = MaterialTheme.shapes.medium,
+                        placeholder = { Text("Masalan: \"Kartangiz bloklandi, kodni ayting…\"") },
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Button(onClick = { onCheckText(input) }, Modifier.fillMaxWidth()) { Text("Tekshirish") }
+                    state.manualCheck?.let { r ->
+                        val c = r.verdict.color()
+                        Spacer(Modifier.height(12.dp))
+                        Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(c.copy(alpha = 0.1f)).padding(12.dp)) {
+                            Pill(r.verdict.labelUz, c)
+                            Spacer(Modifier.height(6.dp))
+                            if (r.reasons.isEmpty()) Text("Xavf belgilari topilmadi.", style = MaterialTheme.typography.bodySmall)
+                            r.reasons.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
+                        }
+                    }
                 }
             }
         }
@@ -210,83 +505,31 @@ private fun AppRow(risk: AppRisk, onOpen: (Intent) -> Unit) {
 }
 
 @Composable
-private fun ProtectionTab(
-    state: UiState,
-    onStartVpn: () -> Unit,
-    onStopVpn: () -> Unit,
-    onOpen: (Intent) -> Unit,
-    onCheckText: (String) -> Unit,
+private fun ProtectionCard(
+    icon: ImageVector,
+    on: Boolean,
+    title: String,
+    text: String,
+    footer: String?,
+    action: @Composable () -> Unit,
 ) {
-    val vpnOn by DnsFilterVpnService.running.collectAsState()
-    val blocked by DnsFilterVpnService.blockedCount.collectAsState()
-    var input by rememberSaveable { mutableStateOf("") }
-
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item {
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text("Veb himoya", style = MaterialTheme.typography.titleMedium)
-                            Text("Fishing va soxta bank saytlarini barcha ilovalarda to'sadi", style = MaterialTheme.typography.bodySmall)
-                        }
-                        Switch(checked = vpnOn, onCheckedChange = { if (it) onStartVpn() else onStopVpn() })
-                    }
-                    if (vpnOn) Text("Bu seansda to'silgan: $blocked", color = Green)
-                    Text(
-                        "Eslatma: Sozlamalardagi \"Shaxsiy DNS\" (Private DNS) qo'lda yozilgan server bilan yoqilgan bo'lsa, veb himoya ishlamaydi — uni \"Avtomatik\" holatiga qo'ying.",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+        Column(Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconBadge(icon, if (on) Brand.Safe else MaterialTheme.colorScheme.onSurfaceVariant, 40.dp)
+                Spacer(Modifier.width(12.dp))
+                Text(title, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                action()
             }
-        }
-        item {
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp)) {
-                    Text("Xabarlar himoyasi", style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        "SMS, Telegram va WhatsApp xabarlaridagi firibgarlikni aniqlaydi. Matn faqat telefoningizda tahlil qilinadi.",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    if (state.listenerEnabled) {
-                        Text("Yoqilgan", color = Green, fontWeight = FontWeight.SemiBold)
-                    } else {
-                        OutlinedButton(onClick = {
-                            onOpen(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-                        }) { Text("Yoqish") }
-                    }
-                }
-            }
-        }
-        item {
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp)) {
-                    Text("Xabar yoki havolani tekshirish", style = MaterialTheme.typography.titleMedium)
-                    OutlinedTextField(
-                        value = input, onValueChange = { input = it },
-                        modifier = Modifier.fillMaxWidth(), minLines = 3,
-                        placeholder = { Text("Shubhali xabar yoki havolani shu yerga qo'ying") },
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Button(onClick = { onCheckText(input) }) { Text("Tekshirish") }
-                    state.manualCheck?.let { r ->
-                        val color = when (r.verdict) {
-                            TextVerdict.CLEAN -> Green
-                            TextVerdict.SUSPICIOUS -> Amber
-                            TextVerdict.SCAM -> Red
-                        }
-                        Spacer(Modifier.height(8.dp))
-                        Card(colors = CardDefaults.cardColors(containerColor = color.copy(alpha = 0.1f))) {
-                            Column(Modifier.padding(12.dp)) {
-                                Text(r.verdict.labelUz, color = color, fontWeight = FontWeight.Bold)
-                                if (r.reasons.isEmpty()) Text("Xavf belgilari topilmadi.", style = MaterialTheme.typography.bodySmall)
-                                r.reasons.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
-                            }
-                        }
-                    }
-                }
+            Spacer(Modifier.height(8.dp))
+            Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (footer != null) {
+                Spacer(Modifier.height(6.dp))
+                Text(footer, style = MaterialTheme.typography.bodySmall, color = if (on) Brand.Safe else MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
 }
+
+private fun appSettings(pkg: String) =
+    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$pkg"))

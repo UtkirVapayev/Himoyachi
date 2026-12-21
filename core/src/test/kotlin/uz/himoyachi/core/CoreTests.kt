@@ -40,6 +40,13 @@ class AppRiskEngineTest {
         assertEquals(RiskLevel.SAFE, r.level)
     }
 
+    @Test fun enabledAccessibilityFromUnknownSourceIsHighRisk() {
+        val base = AppProfile("x.y", "X", null, emptySet(), true, false, false, true, false, 34)
+        val on = engine.evaluate(base.copy(accessibilityEnabled = true))
+        assertTrue(on.score > engine.evaluate(base).score)
+        assertTrue(on.level >= RiskLevel.HIGH)
+    }
+
     @Test fun hiddenSpywareIsFlagged() {
         val r = engine.evaluate(
             app(setOf(Permissions.RECORD_AUDIO, Permissions.ACCESS_FINE_LOCATION, Permissions.READ_SMS, Permissions.READ_CONTACTS),
@@ -176,5 +183,22 @@ class SecurityScoreTest {
         val s = SecurityScore.summarize(listOf(DeviceCheck("lock", "Ekran qulfi", true, 20, "")), emptyList())
         assertEquals(OverallStatus.PROTECTED, s.status)
         assertEquals(100, s.score)
+    }
+}
+
+class PrivacyAdvisorTest {
+    @Test fun onlyGrantedPermissionsCount() {
+        val app = AppProfile(
+            "a", "A", "com.android.vending", setOf(Permissions.CAMERA, Permissions.RECORD_AUDIO),
+            false, false, false, true, false, 34, grantedPermissions = setOf(Permissions.CAMERA),
+        )
+        val o = PrivacyAdvisor.overview(listOf(app))
+        assertEquals(1, o.getValue(PrivacyGroup.CAMERA).size)
+        assertEquals(0, o.getValue(PrivacyGroup.MICROPHONE).size)
+    }
+
+    @Test fun systemAppsAreHidden() {
+        val sys = AppProfile("s", "S", null, emptySet(), false, false, false, true, true, 34, grantedPermissions = setOf(Permissions.CAMERA))
+        assertEquals(0, PrivacyAdvisor.overview(listOf(sys)).getValue(PrivacyGroup.CAMERA).size)
     }
 }

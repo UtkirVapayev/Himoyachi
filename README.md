@@ -13,13 +13,14 @@ MVP'ning asosiy modullarini o'z ichiga oladi.
 | SMS va messenjer firibgarligi detektori (o'zbek lotin/kirill + rus) | `core/ScamTextDetector.kt`, `app/guard/ScamNotificationListener.kt` | Tayyor |
 | Yangi o'rnatilgan ilovalarni avtomatik tekshirish | `app/work/NewAppScanWorker.kt` | Tayyor |
 | Xabar yoki havolani qo'lda tekshirish | `app/ui/Screens.kt` | Tayyor |
-| Umumiy xavfsizlik bali va interfeys (Holat / Ilovalar / Himoya) | `core/SecurityScore.kt`, `app/ui/` | Tayyor |
+| Maxfiylik maslahatchisi (qaysi ilova nimaga ruxsat olgan) | `core/PrivacyAdvisor.kt`, `app/ui/Screens.kt` | Tayyor |
+| Umumiy xavfsizlik bali va interfeys (Holat / Ilovalar / Maxfiylik / Himoya), kunduzgi va tungi rejim | `core/SecurityScore.kt`, `app/ui/` | Tayyor |
 
 ## Tuzilishi
 
 ```
 himoyachi/
-├── core/   Android'ga bog'liq bo'lmagan himoya mantiqi + 22 ta unit test
+├── core/   Android'ga bog'liq bo'lmagan himoya mantiqi + 25 ta unit test
 └── app/    Android ilova: skaner, VPN, bildirishnomalar, interfeys (Jetpack Compose)
 ```
 

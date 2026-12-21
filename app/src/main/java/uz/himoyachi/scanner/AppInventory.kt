@@ -1,12 +1,15 @@
 package uz.himoyachi.scanner
 
 import android.Manifest
+import android.app.AppOpsManager
+import android.app.admin.DevicePolicyManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.os.Build
+import android.provider.Settings
 import uz.himoyachi.core.AppProfile
 import uz.himoyachi.core.AppRisk
 import uz.himoyachi.core.AppRiskEngine
@@ -25,13 +28,34 @@ class AppInventory(private val context: Context, private val engine: AppRiskEngi
         PackageManager.GET_SERVICES or
         PackageManager.GET_RECEIVERS
 
-    fun scanAll(computeHashes: Boolean = true): List<AppRisk> =
-        installedPackages()
+    /** Hozir yoqilgan Accessibility, bildirishnoma o'quvchi va admin paketlari. */
+    private class SystemGrants(val accessibility: Set<String>, val listeners: Set<String>, val admins: Set<String>)
+
+    private fun systemGrants(): SystemGrants {
+        fun pkgsOf(key: String): Set<String> =
+            (Settings.Secure.getString(context.contentResolver, key) ?: "")
+                .split(':').mapNotNull { it.substringBefore('/', "").ifEmpty { null } }.toSet()
+        val admins = context.getSystemService(DevicePolicyManager::class.java)
+            ?.activeAdmins.orEmpty().map { it.packageName }.toSet()
+        return SystemGrants(
+            pkgsOf(Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES),
+            pkgsOf("enabled_notification_listeners"),
+            admins,
+        )
+    }
+
+    private var grants: SystemGrants = systemGrants()
+
+    fun scanAll(computeHashes: Boolean = true): List<AppRisk> {
+        grants = systemGrants()
+        return installedPackages()
             .filter { it.packageName != context.packageName }
             .map { engine.evaluate(profile(it, computeHashes)) }
             .sortedByDescending { it.score }
+    }
 
     fun scanPackage(packageName: String): AppRisk? = runCatching {
+        grants = systemGrants()
         engine.evaluate(profile(packageInfo(packageName), computeHash = true))
     }.getOrNull()
 
@@ -69,8 +93,37 @@ class AppInventory(private val context: Context, private val engine: AppRiskEngi
             isSystemApp = isSystem,
             targetSdk = ai.targetSdkVersion,
             sha256 = if (computeHash) sha256(ai.sourceDir) else null,
+            grantedPermissions = granted(info),
+            accessibilityEnabled = info.packageName in grants.accessibility,
+            notificationAccessGranted = info.packageName in grants.listeners,
+            deviceAdminActive = info.packageName in grants.admins,
         )
     }
+
+    private fun granted(info: PackageInfo): Set<String> {
+        val perms = info.requestedPermissions ?: return emptySet()
+        val flags = info.requestedPermissionsFlags ?: return emptySet()
+        val out = perms.filterIndexed { i, _ ->
+            (flags.getOrNull(i) ?: 0) and PackageInfo.REQUESTED_PERMISSION_GRANTED != 0
+        }.toMutableSet()
+        // "Ekran ustida oyna" oddiy ruxsat emas, AppOps orqali beriladi.
+        if (Manifest.permission.SYSTEM_ALERT_WINDOW in perms && overlayAllowed(info)) {
+            out += Manifest.permission.SYSTEM_ALERT_WINDOW
+        }
+        return out
+    }
+
+    private fun overlayAllowed(info: PackageInfo): Boolean = runCatching {
+        val ops = context.getSystemService(AppOpsManager::class.java)
+        val uid = info.applicationInfo!!.uid
+        val mode = if (Build.VERSION.SDK_INT >= 29) {
+            ops.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_SYSTEM_ALERT_WINDOW, uid, info.packageName)
+        } else {
+            @Suppress("DEPRECATION")
+            ops.checkOpNoThrow(AppOpsManager.OPSTR_SYSTEM_ALERT_WINDOW, uid, info.packageName)
+        }
+        mode == AppOpsManager.MODE_ALLOWED
+    }.getOrDefault(false)
 
     private fun installerOf(pkg: String): String? = runCatching {
         if (Build.VERSION.SDK_INT >= 30) {
