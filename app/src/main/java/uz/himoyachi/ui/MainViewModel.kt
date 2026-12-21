@@ -3,6 +3,8 @@ package uz.himoyachi.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -21,6 +23,7 @@ import uz.himoyachi.core.TextAnalysis
 import uz.himoyachi.guard.ScamNotificationListener
 import uz.himoyachi.intel
 import uz.himoyachi.scanner.AppInventory
+import uz.himoyachi.work.FeedUpdateWorker
 
 data class UiState(
     val scanning: Boolean = false,
@@ -30,19 +33,63 @@ data class UiState(
     val privacy: Map<PrivacyGroup, List<AppProfile>> = emptyMap(),
     val listenerEnabled: Boolean = false,
     val manualCheck: TextAnalysis? = null,
+    val feed: FeedInfo = FeedInfo(),
+)
+
+data class FeedInfo(
+    /** null — hali faqat ilova ichidagi boshlang'ich baza. */
+    val version: Long? = null,
+    val domains: Int = 0,
+    val hashes: Int = 0,
+    val lastCheck: Long = 0,
+    val lastResult: String? = null,
+    val updating: Boolean = false,
 )
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private val ctx = app.applicationContext
     val auditor = DeviceAuditor(ctx)
-    private val inventory = AppInventory(ctx, ctx.intel.riskEngine)
+    private val inventory get() = AppInventory(ctx, ctx.intel.riskEngine)
 
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state
 
     init {
         scan()
+        refreshFeedInfo()
+        viewModelScope.launch {
+            WorkManager.getInstance(ctx).getWorkInfosForUniqueWorkFlow(FeedUpdateWorker.UNIQUE_NOW).collect { infos ->
+                val running = infos.any { it.state == WorkInfo.State.RUNNING || it.state == WorkInfo.State.ENQUEUED }
+                val wasUpdating = _state.value.feed.updating
+                _state.update { it.copy(feed = it.feed.copy(updating = running)) }
+                if (wasUpdating && !running) {
+                    refreshFeedInfo()
+                    scan() // yangi baza bilan ilovalarni qayta baholash
+                }
+            }
+        }
+    }
+
+    fun updateFeed() {
+        _state.update { it.copy(feed = it.feed.copy(updating = true)) }
+        FeedUpdateWorker.updateNow(ctx)
+    }
+
+    fun refreshFeedInfo() {
+        val intel = ctx.intel
+        val prefs = ctx.getSharedPreferences(FeedUpdateWorker.PREFS, android.content.Context.MODE_PRIVATE)
+        _state.update {
+            it.copy(
+                feed = it.feed.copy(
+                    version = intel.feed?.version,
+                    domains = intel.domainCount,
+                    hashes = intel.hashCount,
+                    lastCheck = prefs.getLong(FeedUpdateWorker.KEY_LAST_CHECK, 0),
+                    lastResult = prefs.getString(FeedUpdateWorker.KEY_LAST_RESULT, null),
+                ),
+            )
+        }
     }
 
     fun scan() {
@@ -64,6 +111,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun refreshPermissions() {
         _state.update { it.copy(listenerEnabled = ScamNotificationListener.isEnabled(ctx)) }
+        refreshFeedInfo()
     }
 
     /** Foydalanuvchi qo'lda kiritgan xabar yoki havolani tekshirish. */

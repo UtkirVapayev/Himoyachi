@@ -3,10 +3,13 @@ package uz.himoyachi
 import android.app.Application
 import uz.himoyachi.data.ThreatIntel
 import uz.himoyachi.guard.Alerts
+import uz.himoyachi.work.FeedUpdateWorker
 import uz.himoyachi.work.NewAppScanWorker
 
 class HimoyachiApp : Application() {
 
+    /** Har doim to'liq tayyor obyekt; yangilanishda butunlay almashtiriladi. */
+    @Volatile
     lateinit var intel: ThreatIntel
         private set
 
@@ -15,6 +18,11 @@ class HimoyachiApp : Application() {
         intel = ThreatIntel.load(this)
         Alerts.createChannels(this)
         NewAppScanWorker.schedule(this)
+        FeedUpdateWorker.schedule(this)
+    }
+
+    fun reloadIntel() {
+        intel = ThreatIntel.load(this)
     }
 }
 
