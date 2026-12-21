@@ -86,7 +86,7 @@ class ApkCheckActivity : ComponentActivity() {
 }
 
 @Composable
-private fun ApkCheckScreen(report: ApkInspector.Report?, onClose: () -> Unit) {
+internal fun ApkCheckScreen(report: ApkInspector.Report?, onClose: () -> Unit) {
     if (report == null) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {

@@ -61,6 +61,16 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           retention-days: 14
 
+      - name: Ekran suratlari (Robolectric + Roborazzi)
+        run: ./gradlew :app:recordRoborazziDebug --stacktrace
+
+      - name: Ekran suratlarini yuklash
+        uses: actions/upload-artifact@v7
+        with:
+          name: ekran-suratlari
+          path: app/build/outputs/roborazzi/*.png
+          retention-days: 14
+
       - name: Test hisobotlari (xato bo'lsa)
         if: failure()
         uses: actions/upload-artifact@v7
