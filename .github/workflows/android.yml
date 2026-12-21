@@ -57,12 +57,29 @@ jobs:
           APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
           "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner verify --print-certs "$APK" | grep -i "SHA-256" | head -1 | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: APK nomini tayyorlash
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/*.apk "dist/himoyachi-0.3.${{ github.run_number }}.apk"
+
+      # Zip'siz: ba'zi telefon fayl menejerlari GitHub zip'ini ochishda behuda parol so'raydi
       - name: APK'ni yuklash
         uses: actions/upload-artifact@v7
         with:
-          name: himoyachi-0.3.${{ github.run_number }}
-          path: app/build/outputs/apk/debug/*.apk
+          path: dist/himoyachi-0.3.${{ github.run_number }}.apk
+          archive: false
           retention-days: 14
+
+      - name: GitHub Release (faqat main)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="0.3.${{ github.run_number }}"
+          gh release create "v$V" "dist/himoyachi-$V.apk" \
+            --target "$GITHUB_SHA" --latest \
+            --title "Himoyachi $V" \
+            --notes "Avtomatik yig'ilgan sinov versiyasi (\`${GITHUB_SHA::7}\`). Telefonda: **himoyachi-$V.apk** ni bosing — fayl to'g'ridan-to'g'ri yuklanadi va oldingi versiya ustidan o'rnatiladi."
 
       - name: Ekran suratlari (Robolectric + Roborazzi)
         run: ./gradlew :app:recordRoborazziDebug --stacktrace
