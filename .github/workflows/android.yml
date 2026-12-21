@@ -28,16 +28,36 @@ jobs:
       - name: Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Imzo kaliti
+        env:
+          APP_SIGNING: ${{ secrets.APP_SIGNING }}
+        run: |
+          if [ -z "$APP_SIGNING" ]; then
+            echo "::warning::APP_SIGNING secret yo'q — APK tasodifiy kalit bilan imzolanadi va eskisining ustidan o'rnatilmaydi"
+            exit 0
+          fi
+          PW="$(printf '%s\n' "$APP_SIGNING" | sed -n '1p' | tr -d '\r')"
+          echo "::add-mask::$PW"
+          printf '%s\n' "$APP_SIGNING" | sed -n '2p' | tr -d '\r' | base64 -d > "$RUNNER_TEMP/himoyachi.p12"
+          echo "HIMOYACHI_KEYSTORE=$RUNNER_TEMP/himoyachi.p12" >> "$GITHUB_ENV"
+          echo "HIMOYACHI_KEYSTORE_PASSWORD=$PW" >> "$GITHUB_ENV"
+
       - name: Himoya dvigateli testlari
         run: ./gradlew :core:test --stacktrace
 
       - name: Debug APK yig'ish
         run: ./gradlew :app:assembleDebug --stacktrace
 
+      - name: Imzoni tekshirish
+        if: env.HIMOYACHI_KEYSTORE != ''
+        run: |
+          APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+          "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner verify --print-certs "$APK" | grep -i "SHA-256" | head -1 | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: APK'ni yuklash
         uses: actions/upload-artifact@v4
         with:
-          name: himoyachi-debug-apk
+          name: himoyachi-0.3.${{ github.run_number }}
           path: app/build/outputs/apk/debug/*.apk
           retention-days: 14
 

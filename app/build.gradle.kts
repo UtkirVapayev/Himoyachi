@@ -1,3 +1,10 @@
+// Doimiy imzo kaliti (CI'da APP_SIGNING secret'idan olinadi). Kalit bir xil bo'lgani uchun
+// yangi versiya eskisining ustidan o'rnatiladi — oldingisini o'chirish shart emas.
+val keystorePath: String? = System.getenv("HIMOYACHI_KEYSTORE")
+val keystorePassword: String? = System.getenv("HIMOYACHI_KEYSTORE_PASSWORD")
+// Har bir CI yig'ishida oshib boradi: Android faqat kattaroq versiyani "yangilanish" deb qabul qiladi.
+val buildNumber: Int? = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -12,8 +19,8 @@ android {
         applicationId = "uz.himoyachi"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.2.0"
+        versionCode = 100 + (buildNumber ?: 0)
+        versionName = "0.3." + (buildNumber?.toString() ?: "dev")
 
         // Tahdidlar bazasi manzili (oxirida "/" bo'lsin) va uni imzolagan kalitning OCHIQ qismi.
         // Maxfiy kalit faqat GitHub Secrets'da (FEED_SIGNING_KEY) saqlanadi.
@@ -21,8 +28,24 @@ android {
         buildConfigField("String", "FEED_PUBLIC_KEY", "\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEIXS3bE9GtPxdgLfNLEhYyrecnnsIhzuGMHU8tum24yct/DM29e3wBJYIzaghll8BxKGWedBZSFCvdHSqPxv9Kg==\"")
     }
 
+    signingConfigs {
+        if (keystorePath != null && keystorePassword != null) {
+            create("himoyachi") {
+                storeFile = file(keystorePath)
+                storePassword = keystorePassword
+                keyAlias = "himoyachi"
+                keyPassword = keystorePassword
+                storeType = "pkcs12"
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfigs.findByName("himoyachi")?.let { signingConfig = it }
+        }
         release {
+            signingConfigs.findByName("himoyachi")?.let { signingConfig = it }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
