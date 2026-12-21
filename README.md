@@ -89,10 +89,14 @@ Uni xavfsiz joyda (masalan, parollar menejerida) zaxira qilib saqlang.
 
 ## Birinchi ishga tushirishda
 
+Ilova birinchi marta ochilganda qisqa tanishtiruv ekranlari chiqadi: maxfiylik kafolati va har bir
+himoyani bittadan yoqish (istalgan qadamni o'tkazib yuborish mumkin):
+
 - **Bildirishnomalar** ruxsatini bering — ogohlantirishlar shu orqali keladi.
 - **Himoya → Veb himoya** — VPN ruxsatini so'raydi. Trafik hech qayerga yuborilmaydi: faqat DNS
   so'rovlari telefonning o'zida tekshiriladi.
-- **Himoya → Xabarlar himoyasi → Yoqish** — Sozlamalarda "Himoyachi: xabarlar himoyasi"ni yoqing.
+- **Xabarlar himoyasi** — Sozlamalarda "Himoyachi: xabarlar himoyasi"ni yoqing.
+- **Qo'ng'iroq himoyasi** (Android 10+) — Himoyachi'ni qo'ng'iroqlarni aniqlovchi ilova sifatida tanlang.
 
 ## Ma'lum cheklovlar (v0.1)
 

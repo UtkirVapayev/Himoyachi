@@ -6,6 +6,12 @@ import android.content.Intent
 import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -41,15 +47,46 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        vm.refreshPermissions()
+    }
+
+    private fun requestNotifications() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            runCatching {
+                startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+            }
+        }
+    }
+
+    private val prefs by lazy { getSharedPreferences("app", MODE_PRIVATE) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        if (Build.VERSION.SDK_INT >= 33) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-
         setContent {
             HimoyachiTheme {
+                var onboarded by remember { mutableStateOf(prefs.getBoolean(KEY_ONBOARDED, false)) }
+                if (!onboarded) {
+                    val state by vm.state.collectAsState()
+                    val vpnOn by DnsFilterVpnService.running.collectAsState()
+                    OnboardingScreen(
+                        state = state,
+                        vpnOn = vpnOn,
+                        onNotifications = ::requestNotifications,
+                        onStartVpn = ::startVpn,
+                        onMessages = { runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) } },
+                        onCalls = ::requestCallGuard,
+                        onFinish = {
+                            prefs.edit().putBoolean(KEY_ONBOARDED, true).apply()
+                            onboarded = true
+                            vm.refreshPermissions()
+                        },
+                    )
+                    return@HimoyachiTheme
+                }
                 HimoyachiScreen(
                     vm = vm,
                     onStartVpn = ::startVpn,
@@ -65,6 +102,10 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         vm.refreshPermissions()
+    }
+
+    private companion object {
+        const val KEY_ONBOARDED = "onboarded"
     }
 
     private fun startVpn() {
