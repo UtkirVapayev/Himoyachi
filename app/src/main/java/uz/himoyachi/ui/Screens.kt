@@ -112,7 +112,40 @@ fun HimoyachiScreen(
 ) {
     val state by vm.state.collectAsState()
     val vpnOn by DnsFilterVpnService.running.collectAsState()
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+    HimoyachiContent(
+        state, vpnOn,
+        ScreenActions(
+            onScan = vm::scan,
+            onFix = { id -> vm.auditor.fixIntent(id)?.let(onOpen) },
+            onStartVpn = onStartVpn,
+            onStopVpn = onStopVpn,
+            onOpen = onOpen,
+            onCheckText = vm::checkText,
+            onUpdateFeed = vm::updateFeed,
+            onPickApk = onPickApk,
+            onEnableCallGuard = onEnableCallGuard,
+        ),
+    )
+}
+
+/** Ekrandagi barcha harakatlar — ViewModel'siz chizish (masalan, ekran suratlari testlari) uchun. */
+class ScreenActions(
+    val onScan: () -> Unit = {},
+    val onFix: (String) -> Unit = {},
+    val onStartVpn: () -> Unit = {},
+    val onStopVpn: () -> Unit = {},
+    val onOpen: (Intent) -> Unit = {},
+    val onCheckText: (String) -> Unit = {},
+    val onUpdateFeed: () -> Unit = {},
+    val onPickApk: () -> Unit = {},
+    val onEnableCallGuard: () -> Unit = {},
+)
+
+/** Asosiy ekran: faqat holat va harakatlarga bog'liq. [initialTab] — testlar uchun. */
+@Composable
+fun HimoyachiContent(state: UiState, vpnOn: Boolean, actions: ScreenActions, initialTab: Int = 0) {
+    var tab by rememberSaveable { mutableIntStateOf(initialTab) }
+    val a = actions
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -130,15 +163,12 @@ fun HimoyachiScreen(
     ) { padding ->
         Box(Modifier.padding(padding)) {
             when (Tab.entries[tab]) {
-                Tab.STATUS -> StatusTab(
-                    state, vpnOn,
-                    onScan = vm::scan,
-                    onFix = { id -> vm.auditor.fixIntent(id)?.let(onOpen) },
-                    onGoTo = { tab = it.ordinal },
+                Tab.STATUS -> StatusTab(state, vpnOn, onScan = a.onScan, onFix = a.onFix, onGoTo = { tab = it.ordinal })
+                Tab.APPS -> AppsTab(state.apps, a.onOpen)
+                Tab.PRIVACY -> PrivacyTab(state.privacy, a.onOpen)
+                Tab.PROTECTION -> ProtectionTab(
+                    state, vpnOn, a.onStartVpn, a.onStopVpn, a.onOpen, a.onCheckText, a.onUpdateFeed, a.onPickApk, a.onEnableCallGuard,
                 )
-                Tab.APPS -> AppsTab(state.apps, onOpen)
-                Tab.PRIVACY -> PrivacyTab(state.privacy, onOpen)
-                Tab.PROTECTION -> ProtectionTab(state, vpnOn, onStartVpn, onStopVpn, onOpen, vm::checkText, vm::updateFeed, onPickApk, onEnableCallGuard)
             }
         }
     }
@@ -658,7 +688,7 @@ private fun HardeningCard(plan: HardeningPlan, onDo: (HardeningStep) -> Unit) {
             }
             Spacer(Modifier.height(10.dp))
             LinearProgressIndicator(
-                progress = { plan.percent / 100f }, color = color, modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+                progress = { plan.percent / 100f }, color = color, trackColor = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
             )
             AnimatedVisibility(expanded) {
                 Column(Modifier.padding(top = 8.dp)) {
@@ -742,7 +772,7 @@ private fun FeedCard(feed: FeedInfo, onUpdate: () -> Unit) {
     ProtectionCard(
         icon = Icons.Filled.Storage, on = fresh,
         title = "Tahdidlar bazasi",
-        text = "${feed.domains} ta xavfli sayt · ${feed.hashes} ta zararli fayl. " +
+        text = "${groupDigits(feed.domains)} ta xavfli sayt · ${groupDigits(feed.hashes)} ta zararli fayl. " +
             (feed.version?.let { "Versiya: ${formatVersion(it)}." } ?: "Hozircha ilova ichidagi boshlang'ich baza."),
         footer = buildString {
             if (feed.lastCheck > 0) append("Oxirgi tekshiruv: ${formatTime(feed.lastCheck)}")
@@ -754,6 +784,9 @@ private fun FeedCard(feed: FeedInfo, onUpdate: () -> Unit) {
         else OutlinedButton(onClick = onUpdate) { Text("Yangilash") }
     }
 }
+
+/** 387953 → "387 953" (o'zbek yozuvida minglar bo'sh joy bilan ajratiladi). */
+internal fun groupDigits(n: Int): String = n.toString().reversed().chunked(3).joinToString(" ").reversed()
 
 /** 202612210600 → "21.12.2026 06:00 (UTC)" */
 private fun formatVersion(v: Long): String {

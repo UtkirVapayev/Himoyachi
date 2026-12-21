@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write  # ekran suratlarini "ekran-suratlari" branchiga joylash uchun
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -60,6 +63,38 @@ jobs:
           name: himoyachi-0.3.${{ github.run_number }}
           path: app/build/outputs/apk/debug/*.apk
           retention-days: 14
+
+      - name: Ekran suratlari (Robolectric + Roborazzi)
+        run: ./gradlew :app:recordRoborazziDebug --stacktrace
+
+      - name: Ekran suratlarini yuklash
+        uses: actions/upload-artifact@v7
+        with:
+          name: ekran-suratlari
+          path: app/build/outputs/roborazzi/*.png
+          retention-days: 14
+
+      - name: Ekran suratlarini "ekran-suratlari" branchiga joylash
+        # Fork'dan kelgan PR'larda yozish huquqi yo'q — u holda o'tkazib yuboriladi
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p shots && cp app/build/outputs/roborazzi/*.png shots/
+          cd shots
+          {
+            echo "# Himoyachi ekran suratlari"
+            echo
+            echo "Avtomatik yaratiladi: \`${GITHUB_SHA::7}\` ($GITHUB_REF_NAME). Qo'lda o'zgartirmang."
+            echo
+            for f in *.png; do echo "### ${f%.png}"; echo; echo "<img src=\"$f\" width=\"360\">"; echo; done
+          } > README.md
+          git init -q -b ekran-suratlari
+          git config user.name "himoyachi-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Ekran suratlari: ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ekran-suratlari
 
       - name: Test hisobotlari (xato bo'lsa)
         if: failure()
