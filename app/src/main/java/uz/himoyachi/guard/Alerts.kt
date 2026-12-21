@@ -10,6 +10,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import uz.himoyachi.R
 import uz.himoyachi.core.AppRisk
+import uz.himoyachi.core.AppRiskEngine
 import uz.himoyachi.core.CallAction
 import uz.himoyachi.core.CallVerdict
 import uz.himoyachi.core.TextAnalysis
@@ -44,6 +45,7 @@ object Alerts {
         .build()
 
     fun appThreat(context: Context, risk: AppRisk) {
+        if (risk.findings.any { it.code == AppRiskEngine.STALKERWARE }) return stalkerware(context, risk)
         val pkg = risk.profile.packageName
         val uninstall = PendingIntent.getActivity(
             context, pkg.hashCode(),
@@ -77,6 +79,39 @@ object Alerts {
             .setAutoCancel(true)
             .build(),
     )
+
+    /**
+     * Kuzatuv dasturi topilganda. Telefonni boshqa odam ko'rishi mumkinligini hisobga olib,
+     * qulflangan ekranda faqat umumiy matn ko'rinadi, ilova nomi va "O'chirish" tugmasi yo'q:
+     * dasturni o'chirish uni o'rnatgan odamga bildirilishi mumkin — avval xavfsizlik rejasi.
+     */
+    private fun stalkerware(context: Context, risk: AppRisk) {
+        val generic = NotificationCompat.Builder(context, CH_THREATS)
+            .setSmallIcon(R.drawable.ic_shield)
+            .setContentTitle("Himoyachi: muhim xavfsizlik ogohlantirishi")
+            .setContentText("Batafsil ko'rish uchun ilovani oching")
+            .build()
+        post(
+            context, risk.profile.packageName.hashCode(),
+            NotificationCompat.Builder(context, CH_THREATS)
+                .setSmallIcon(R.drawable.ic_shield)
+                .setContentTitle("Kuzatuv dasturi topildi")
+                .setContentText("Telefoningizda sizni kuzatishi mumkin bo'lgan dastur bor")
+                .setStyle(
+                    NotificationCompat.BigTextStyle().bigText(
+                        "Telefoningizda xabarlar, qo'ng'iroqlar va joylashuvni boshqa odamga yuborishi mumkin bo'lgan dastur topildi.\n\n" +
+                            "Uni o'chirishdan oldin o'ylab ko'ring: o'rnatgan odam buni sezishi mumkin. " +
+                            "Ilovani ochib, batafsil ma'lumot va yordam raqamlarini ko'ring.",
+                    ),
+                )
+                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+                .setPublicVersion(generic)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setContentIntent(openApp(context))
+                .setAutoCancel(true)
+                .build(),
+        )
+    }
 
     fun callWarning(context: Context, v: CallVerdict) {
         val title = if (v.action == CallAction.BLOCK) "Firibgar raqam bloklandi" else "Ehtiyot: shubhali qo'ng'iroq"

@@ -26,7 +26,8 @@ class AppInventory(private val context: Context, private val engine: AppRiskEngi
 
     private val flags = PackageManager.GET_PERMISSIONS or
         PackageManager.GET_SERVICES or
-        PackageManager.GET_RECEIVERS
+        PackageManager.GET_RECEIVERS or
+        SigningCerts.flag
 
     /** Hozir yoqilgan Accessibility, bildirishnoma o'quvchi va admin paketlari. */
     private class SystemGrants(val accessibility: Set<String>, val listeners: Set<String>, val admins: Set<String>)
@@ -97,6 +98,7 @@ class AppInventory(private val context: Context, private val engine: AppRiskEngi
             accessibilityEnabled = info.packageName in grants.accessibility,
             notificationAccessGranted = info.packageName in grants.listeners,
             deviceAdminActive = info.packageName in grants.admins,
+            signerSha1 = SigningCerts.digests(info, "SHA-1"),
         )
     }
 

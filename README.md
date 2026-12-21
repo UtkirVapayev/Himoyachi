@@ -13,6 +13,7 @@ MVP'ning asosiy modullarini o'z ichiga oladi.
 | SMS va messenjer firibgarligi detektori (o'zbek lotin/kirill + rus) | `core/ScamTextDetector.kt`, `app/guard/ScamNotificationListener.kt` | Tayyor |
 | Yangi o'rnatilgan ilovalarni avtomatik tekshirish | `app/work/NewAppScanWorker.kt` | Tayyor |
 | Xabar yoki havolani qo'lda tekshirish | `app/ui/Screens.kt` | Tayyor |
+| Kuzatuv dasturlarini (stalkerware) aniqlash: paket nomi va imzo sertifikati bo'yicha, xavfsiz ogohlantirish, yordam raqamlari | `core/AppRiskEngine.kt` (StalkerwareIndex), `app/scanner/SigningCerts.kt` | Tayyor |
 | Qo'ng'iroq himoyasi: yashirin, chet el va soxta raqamlar, firibgar raqamlar ro'yxati, "qo'ng'iroq + SMS kod" ssenariysi | `core/CallRules.kt`, `app/guard/CallGuardService.kt` | Tayyor |
 | Wi-Fi xavfsizligi (ochiq/WEP tarmoq, kirish sahifasi, "Shaxsiy DNS" tekshiruvi) va ogohlantirish | `core/WifiAssessment.kt`, `app/audit/WifiMonitor.kt` | Tayyor |
 | APK faylni o'rnatishdan oldin tekshirish ("Ochish/Ulashish → Himoyachi"), soxta nusxa va mashhur nom belgilari | `app/scanner/ApkInspector.kt`, `app/ui/ApkCheckActivity.kt` | Tayyor |
@@ -25,6 +26,7 @@ MVP'ning asosiy modullarini o'z ichiga oladi.
 data/threats/*.txt ─┐
 URLhaus (abuse.ch) ─┼─► tools/feed/build_feed.py ─► imzo (ECDSA P-256) ─► `feed` branchi ─► telefonlar (har 6 soatda)
 MalwareBazaar ──────┤        (GitHub Actions, har 6 soatda)
+Stalkerware IOC ────┤  → paketlar, sertifikatlar, xeshlar, boshqaruv serverlari
 Phishing.Database ──┘  → phish.bloom (~390 ming fishing domeni, ~1,4 MB, kuniga bir marta)
 ```
 
@@ -45,11 +47,21 @@ Phishing.Database ──┘  → phish.bloom (~390 ming fishing domeni, ~1,4 MB,
   - `ABUSECH_AUTH_KEY` — [auth.abuse.ch](https://auth.abuse.ch/) dan bepul kalit. Ixtiyoriy: bo'lmasa faqat mahalliy ro'yxatlar ishlatiladi.
 - Yangi kalit juftligi: `python tools/feed/build_feed.py --generate-key` (ochiq qismini `app/build.gradle.kts` ga yozing).
 
+### Ma'lumot manbalari va litsenziyalar
+
+| Manba | Nima beradi | Litsenziya |
+|---|---|---|
+| [abuse.ch URLhaus](https://urlhaus.abuse.ch/), [MalwareBazaar](https://bazaar.abuse.ch/) | zararli domenlar, Android zararli fayl xeshlari | CC0 |
+| [Phishing.Database](https://github.com/mitchellkrogza/Phishing.Database) | faol fishing domenlari | MIT |
+| [AssoEchap Stalkerware Indicators](https://github.com/AssoEchap/stalkerware-indicators) | kuzatuv dasturlari: paketlar, sertifikatlar, xeshlar, serverlar | CC BY 4.0 |
+
+Manbalar ilovaning Himoya bo'limida ham ko'rsatiladi (CC BY talabi).
+
 ## Tuzilishi
 
 ```
 himoyachi/
-├── core/   Android'ga bog'liq bo'lmagan himoya mantiqi + 57 ta unit test
+├── core/   Android'ga bog'liq bo'lmagan himoya mantiqi + 62 ta unit test
 └── app/    Android ilova: skaner, VPN, bildirishnomalar, interfeys (Jetpack Compose)
 ```
 

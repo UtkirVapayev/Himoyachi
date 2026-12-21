@@ -32,6 +32,8 @@ data class AppProfile(
      * Ya'ni bu fayl o'rnatilgan haqiqiy ilovaning soxta nusxasi.
      */
     val impersonates: String? = null,
+    /** Imzo sertifikatlarining SHA-1 izlari (katta harflarda, 40 belgi). */
+    val signerSha1: Set<String> = emptySet(),
 )
 
 enum class RiskLevel(val labelUz: String) {
@@ -76,9 +78,22 @@ object Permissions {
     const val CAMERA = "android.permission.CAMERA"
 }
 
+/**
+ * Ma'lum kuzatuv dasturlari (stalkerware) ko'rsatkichlari: paket nomi → nomi, sertifikat izi → nomi.
+ * Manba: AssoEchap Stalkerware Indicators (CC-BY 4.0).
+ */
+class StalkerwareIndex(
+    val packages: Map<String, String> = emptyMap(),
+    val certificates: Map<String, String> = emptyMap(),
+) {
+    fun match(app: AppProfile): String? =
+        packages[app.packageName] ?: app.signerSha1.firstNotNullOfOrNull { certificates[it.uppercase()] }
+}
+
 class AppRiskEngine(
     private val knownMalwareHashes: Set<String> = emptySet(),
     private val trustedInstallers: Set<String> = DEFAULT_TRUSTED_INSTALLERS,
+    private val stalkerware: StalkerwareIndex = StalkerwareIndex(),
 ) {
 
     fun evaluate(app: AppProfile): AppRisk {
@@ -91,6 +106,14 @@ class AppRiskEngine(
                     "Bu fayl ma'lum zararli dasturlar bazasida bor. Darhol o'chiring.",
                 )
             }
+        }
+
+        stalkerware.match(app)?.let { name ->
+            findings += Finding(
+                STALKERWARE, 100,
+                "Kuzatuv dasturi (stalkerware): «$name». U xabarlar, qo'ng'iroqlar, joylashuv va rasmlaringizni " +
+                    "boshqa odamga yashirincha yuborishi mumkin.",
+            )
         }
 
         // Tizim ilovalari ishlab chiqaruvchi tomonidan imzolangan; ularni
@@ -186,6 +209,8 @@ class AppRiskEngine(
     }
 
     companion object {
+        const val STALKERWARE = "STALKERWARE"
+
         /** Firibgarlar ko'p taqlid qiladigan ilova va xizmat nomlari (kichik harflarda). */
         val FAMOUS_NAMES = listOf(
             "uzcard", "humo", "payme", "click", "paynet", "uzum", "kapitalbank", "ipoteka", "agrobank",

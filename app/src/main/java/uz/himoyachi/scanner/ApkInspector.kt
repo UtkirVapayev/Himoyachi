@@ -67,6 +67,7 @@ class ApkInspector(private val context: Context, private val engine: AppRiskEngi
                 targetSdk = ai.targetSdkVersion,
                 sha256 = sha,
                 impersonates = impersonatedApp(info),
+                signerSha1 = SigningCerts.digests(info, "SHA-1"),
             )
             return Report(name, size, engine.evaluate(profile), icon)
         } finally {
@@ -95,7 +96,7 @@ class ApkInspector(private val context: Context, private val engine: AppRiskEngi
     }.getOrNull()
 
     private fun archiveInfo(path: String): PackageInfo? {
-        val flags = PackageManager.GET_PERMISSIONS or PackageManager.GET_SERVICES or PackageManager.GET_RECEIVERS or signingFlag()
+        val flags = PackageManager.GET_PERMISSIONS or PackageManager.GET_SERVICES or PackageManager.GET_RECEIVERS or SigningCerts.flag
         return if (Build.VERSION.SDK_INT >= 33) {
             pm.getPackageArchiveInfo(path, PackageManager.PackageInfoFlags.of(flags.toLong()))
         } else {
@@ -110,33 +111,16 @@ class ApkInspector(private val context: Context, private val engine: AppRiskEngi
      */
     private fun impersonatedApp(archive: PackageInfo): String? = runCatching {
         val installed = if (Build.VERSION.SDK_INT >= 33) {
-            pm.getPackageInfo(archive.packageName, PackageManager.PackageInfoFlags.of(signingFlag().toLong()))
+            pm.getPackageInfo(archive.packageName, PackageManager.PackageInfoFlags.of(SigningCerts.flag.toLong()))
         } else {
             @Suppress("DEPRECATION")
-            pm.getPackageInfo(archive.packageName, signingFlag())
+            pm.getPackageInfo(archive.packageName, SigningCerts.flag)
         }
-        val a = signers(archive)
-        val b = signers(installed)
+        val a = SigningCerts.digests(archive, "SHA-256")
+        val b = SigningCerts.digests(installed, "SHA-256")
         if (a.isEmpty() || b.isEmpty() || a.intersect(b).isNotEmpty()) return null
         installed.applicationInfo!!.loadLabel(pm).toString()
     }.getOrNull() // o'rnatilmagan — taqqoslaydigan narsa yo'q
-
-    private fun signingFlag(): Int =
-        if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES
-        else @Suppress("DEPRECATION") PackageManager.GET_SIGNATURES
-
-    private fun signers(info: PackageInfo): Set<String> {
-        val sigs = if (Build.VERSION.SDK_INT >= 28) {
-            val si = info.signingInfo ?: return emptySet()
-            if (si.hasMultipleSigners()) si.apkContentsSigners else si.signingCertificateHistory
-        } else {
-            @Suppress("DEPRECATION")
-            info.signatures
-        }
-        return sigs.orEmpty().map { sig ->
-            MessageDigest.getInstance("SHA-256").digest(sig.toByteArray()).joinToString("") { "%02x".format(it) }
-        }.toSet()
-    }
 
     private fun displayName(uri: Uri): String = runCatching {
         context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->

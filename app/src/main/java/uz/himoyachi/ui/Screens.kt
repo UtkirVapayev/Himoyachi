@@ -83,6 +83,7 @@ import androidx.compose.ui.unit.dp
 import uz.himoyachi.R
 import uz.himoyachi.core.AppProfile
 import uz.himoyachi.core.AppRisk
+import uz.himoyachi.core.AppRiskEngine
 import uz.himoyachi.core.DeviceCheck
 import uz.himoyachi.core.PrivacyGroup
 import uz.himoyachi.core.RiskLevel
@@ -335,6 +336,10 @@ private fun AppRow(risk: AppRisk, onOpen: (Intent) -> Unit) {
                         Text(f.messageUz, style = MaterialTheme.typography.bodySmall)
                     }
                 }
+                if (risk.findings.any { it.code == AppRiskEngine.STALKERWARE }) {
+                    Spacer(Modifier.height(8.dp))
+                    StalkerwareSafetyCard(onOpen)
+                }
                 Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (!risk.profile.isSystemApp) {
                         OutlinedButton(onClick = {
@@ -344,6 +349,30 @@ private fun AppRow(risk: AppRisk, onOpen: (Intent) -> Unit) {
                     TextButton(onClick = { onOpen(appSettings(risk.profile.packageName)) }) { Text("Ruxsatlar") }
                 }
             }
+        }
+    }
+}
+
+/** Kuzatuv dasturi topilganda: o'chirishdan oldin xavfsizlik, yordam raqamlari. */
+@Composable
+private fun StalkerwareSafetyCard(onOpen: (Intent) -> Unit) {
+    Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(Brand.Warning.copy(alpha = 0.12f)).padding(12.dp)) {
+        Text("O'chirishdan oldin o'qing", fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(4.dp))
+        Text(
+            "Bunday dasturlarni ko'pincha yaqin odam o'rnatadi. Dastur o'chirilsa, o'rnatgan odam buni sezishi mumkin. " +
+                "Agar o'zingizni xavf ostida his qilsangiz, avval ishonchli odam yoki mutaxassis bilan maslahatlashing. " +
+                "Muhim yozishmalarni boshqa xavfsiz qurilmadan qiling.",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "Ishonch telefoni 1146 (bepul, maxfiy) · Favqulodda holatda 112 yoki 102",
+            style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = { onOpen(Intent(Intent.ACTION_DIAL, Uri.parse("tel:1146"))) }) { Text("1146") }
+            TextButton(onClick = { onOpen(Intent(Intent.ACTION_DIAL, Uri.parse("tel:112"))) }) { Text("112") }
         }
     }
 }
@@ -502,6 +531,15 @@ private fun ProtectionTab(
         }
         item { WifiCard(state, onOpen) }
         item { FeedCard(state.feed, onUpdateFeed) }
+        item {
+            Text(
+                "Tahdid ma'lumotlari manbalari: abuse.ch URLhaus va MalwareBazaar (CC0), " +
+                    "Phishing.Database (MIT), AssoEchap Stalkerware Indicators (CC BY 4.0), " +
+                    "shuningdek mahalliy tekshirilgan ro'yxatlar.",
+                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
         item {
             Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.padding(16.dp)) {
