@@ -78,6 +78,11 @@ keyinchalik server tomonda ham qayta ishlatish mumkin.
 
 Testlar: `./gradlew :core:test`
 
+## Telefonga o'rnatish (kompyutersiz)
+
+Eng oxirgi versiya doim shu yerda: **[Releases → Latest](https://github.com/UtkirVapayev/Himoyachi/releases/latest)**.
+Telefon brauzerida oching, `himoyachi-0.3.N.apk` ni bosing — fayl zip'siz, to'g'ridan-to'g'ri yuklanadi.
+
 ## Yangilash (oldingisini o'chirmasdan)
 
 CI har bir APK'ni bir xil doimiy kalit bilan imzolaydi va versiya raqamini oshiradi, shuning uchun
