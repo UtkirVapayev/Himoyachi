@@ -18,7 +18,7 @@ import uz.himoyachi.core.TextVerdict
 import uz.himoyachi.core.WifiAssessment
 import uz.himoyachi.ui.MainActivity
 
-/** Barcha ogohlantirishlar: har birida "nima bo'ldi" va "nima qilish kerak". */
+/** Barcha ogohlantirishlar: har birida "nima boʻldi" va "nima qilish kerak". */
 object Alerts {
     const val CH_THREATS = "threats"
     const val CH_PROTECTION = "protection"
@@ -39,7 +39,7 @@ object Alerts {
     fun vpnNotification(context: Context) = NotificationCompat.Builder(context, CH_PROTECTION)
         .setSmallIcon(R.drawable.ic_shield)
         .setContentTitle("Veb himoya yoqilgan")
-        .setContentText("Fishing saytlar avtomatik to'sib qo'yiladi")
+        .setContentText("Fishing saytlar avtomatik toʻsib qoʻyiladi")
         .setContentIntent(openApp(context))
         .setOngoing(true)
         .build()
@@ -59,10 +59,10 @@ object Alerts {
                 .setSmallIcon(R.drawable.ic_shield)
                 .setContentTitle("${risk.level.labelUz}: ${risk.profile.label}")
                 .setContentText(reason)
-                .setStyle(NotificationCompat.BigTextStyle().bigText("$reason\n\nAgar bu ilovani o'zingiz o'rnatmagan bo'lsangiz, uni o'chiring."))
+                .setStyle(NotificationCompat.BigTextStyle().bigText("$reason\n\nAgar bu ilovani oʻzingiz oʻrnatmagan boʻlsangiz, uni oʻchiring."))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setContentIntent(openApp(context))
-                .addAction(0, "O'chirish", uninstall)
+                .addAction(0, "Oʻchirish", uninstall)
                 .setAutoCancel(true)
                 .build(),
         )
@@ -72,7 +72,7 @@ object Alerts {
         context, ID_WIFI,
         NotificationCompat.Builder(context, CH_THREATS)
             .setSmallIcon(R.drawable.ic_shield)
-            .setContentTitle("Xavfli Wi-Fi tarmog'i")
+            .setContentTitle("Xavfli Wi-Fi tarmogʻi")
             .setContentText(a.reasonsUz.firstOrNull())
             .setStyle(NotificationCompat.BigTextStyle().bigText((a.reasonsUz + a.adviceUz).joinToString("\n\n")))
             .setContentIntent(openApp(context))
@@ -81,27 +81,27 @@ object Alerts {
     )
 
     /**
-     * Kuzatuv dasturi topilganda. Telefonni boshqa odam ko'rishi mumkinligini hisobga olib,
-     * qulflangan ekranda faqat umumiy matn ko'rinadi, ilova nomi va "O'chirish" tugmasi yo'q:
-     * dasturni o'chirish uni o'rnatgan odamga bildirilishi mumkin — avval xavfsizlik rejasi.
+     * Kuzatuv dasturi topilganda. Telefonni boshqa odam koʻrishi mumkinligini hisobga olib,
+     * qulflangan ekranda faqat umumiy matn koʻrinadi, ilova nomi va "Oʻchirish" tugmasi yoʻq:
+     * dasturni oʻchirish uni oʻrnatgan odamga bildirilishi mumkin — avval xavfsizlik rejasi.
      */
     private fun stalkerware(context: Context, risk: AppRisk) {
         val generic = NotificationCompat.Builder(context, CH_THREATS)
             .setSmallIcon(R.drawable.ic_shield)
             .setContentTitle("Himoyachi: muhim xavfsizlik ogohlantirishi")
-            .setContentText("Batafsil ko'rish uchun ilovani oching")
+            .setContentText("Batafsil koʻrish uchun ilovani oching")
             .build()
         post(
             context, risk.profile.packageName.hashCode(),
             NotificationCompat.Builder(context, CH_THREATS)
                 .setSmallIcon(R.drawable.ic_shield)
                 .setContentTitle("Kuzatuv dasturi topildi")
-                .setContentText("Telefoningizda sizni kuzatishi mumkin bo'lgan dastur bor")
+                .setContentText("Telefoningizda sizni kuzatishi mumkin boʻlgan dastur bor")
                 .setStyle(
                     NotificationCompat.BigTextStyle().bigText(
-                        "Telefoningizda xabarlar, qo'ng'iroqlar va joylashuvni boshqa odamga yuborishi mumkin bo'lgan dastur topildi.\n\n" +
-                            "Uni o'chirishdan oldin o'ylab ko'ring: o'rnatgan odam buni sezishi mumkin. " +
-                            "Ilovani ochib, batafsil ma'lumot va yordam raqamlarini ko'ring.",
+                        "Telefoningizda xabarlar, qoʻngʻiroqlar va joylashuvni boshqa odamga yuborishi mumkin boʻlgan dastur topildi.\n\n" +
+                            "Uni oʻchirishdan oldin oʻylab koʻring: oʻrnatgan odam buni sezishi mumkin. " +
+                            "Ilovani ochib, batafsil ma’lumot va yordam raqamlarini koʻring.",
                     ),
                 )
                 .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
@@ -114,9 +114,9 @@ object Alerts {
     }
 
     fun callWarning(context: Context, v: CallVerdict) {
-        val title = if (v.action == CallAction.BLOCK) "Firibgar raqam bloklandi" else "Ehtiyot: shubhali qo'ng'iroq"
-        val body = (v.reasonsUz + "Hech kimga SMS kod, karta raqami yoki CVV aytmang — bank xodimi ularni hech qachon so'ramaydi. " +
-            "Shubha bo'lsa, go'shakni qo'yib, bankning rasmiy raqamiga o'zingiz qo'ng'iroq qiling.").joinToString("\n\n")
+        val title = if (v.action == CallAction.BLOCK) "Firibgar raqam bloklandi" else "Ehtiyot: shubhali qoʻngʻiroq"
+        val body = (v.reasonsUz + "Hech kimga SMS kod, karta raqami yoki CVV aytmang — bank xodimi ularni hech qachon soʻramaydi. " +
+            "Shubha boʻlsa, goʻshakni qoʻyib, bankning rasmiy raqamiga oʻzingiz qoʻngʻiroq qiling.").joinToString("\n\n")
         post(
             context, ID_CALL,
             NotificationCompat.Builder(context, CH_THREATS)
@@ -136,9 +136,9 @@ object Alerts {
         context, domain.hashCode(),
         NotificationCompat.Builder(context, CH_THREATS)
             .setSmallIcon(R.drawable.ic_shield)
-            .setContentTitle("Xavfli sayt to'sildi")
+            .setContentTitle("Xavfli sayt toʻsildi")
             .setContentText(domain)
-            .setStyle(NotificationCompat.BigTextStyle().bigText("$domain — fishing belgilari bor. Bu saytga karta ma'lumotlari yoki kodlarni kiritmang."))
+            .setStyle(NotificationCompat.BigTextStyle().bigText("$domain — fishing belgilari bor. Bu saytga karta ma’lumotlari yoki kodlarni kiritmang."))
             .setContentIntent(openApp(context))
             .setAutoCancel(true)
             .build(),

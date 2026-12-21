@@ -128,7 +128,7 @@ fun HimoyachiScreen(
     )
 }
 
-/** Ekrandagi barcha harakatlar — ViewModel'siz chizish (masalan, ekran suratlari testlari) uchun. */
+/** Ekrandagi barcha harakatlar — ViewModel’siz chizish (masalan, ekran suratlari testlari) uchun. */
 class ScreenActions(
     val onScan: () -> Unit = {},
     val onFix: (String) -> Unit = {},
@@ -141,7 +141,7 @@ class ScreenActions(
     val onEnableCallGuard: () -> Unit = {},
 )
 
-/** Asosiy ekran: faqat holat va harakatlarga bog'liq. [initialTab] — testlar uchun. */
+/** Asosiy ekran: faqat holat va harakatlarga bogʻliq. [initialTab] — testlar uchun. */
 @Composable
 fun HimoyachiContent(state: UiState, vpnOn: Boolean, actions: ScreenActions, initialTab: Int = 0) {
     var tab by rememberSaveable { mutableIntStateOf(initialTab) }
@@ -273,7 +273,7 @@ private fun StatusChip(label: String, on: Boolean, showState: Boolean = true, on
     ) {
         Box(Modifier.size(8.dp).clip(RoundedCornerShape(50)).background(if (on) Brand.Teal else Color.White.copy(alpha = 0.4f)))
         Spacer(Modifier.width(8.dp))
-        Text(if (showState) "$label: ${if (on) "yoqilgan" else "o'chiq"}" else label, color = Color.White, style = MaterialTheme.typography.labelLarge)
+        Text(if (showState) "$label: ${if (on) "yoqilgan" else "oʻchiq"}" else label, color = Color.White, style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -317,11 +317,11 @@ private fun AppsTab(apps: List<AppRisk>, onOpen: (Intent) -> Unit) {
         item {
             Text("Ilovalar", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text(
-                "Har bir ilova xavf belgilariga tekshirildi. Bosib, sababini ko'ring.",
+                "Har bir ilova xavf belgilariga tekshirildi. Bosib, sababini koʻring.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = !showAll, onClick = { showAll = false }, label = { Text("E'tibor talab qiladi (${risky.size})") })
+                FilterChip(selected = !showAll, onClick = { showAll = false }, label = { Text("E’tibor talab qiladi (${risky.size})") })
                 FilterChip(selected = showAll, onClick = { showAll = true }, label = { Text("Hammasi (${userApps.size})") })
             }
         }
@@ -382,7 +382,7 @@ private fun AppRow(risk: AppRisk, onOpen: (Intent) -> Unit) {
                     if (!risk.profile.isSystemApp) {
                         OutlinedButton(onClick = {
                             onOpen(Intent(Intent.ACTION_DELETE, Uri.parse("package:${risk.profile.packageName}")))
-                        }) { Text("O'chirish", color = Brand.Danger) }
+                        }) { Text("Oʻchirish", color = Brand.Danger) }
                     }
                     TextButton(onClick = { onOpen(appSettings(risk.profile.packageName)) }) { Text("Ruxsatlar") }
                 }
@@ -391,15 +391,15 @@ private fun AppRow(risk: AppRisk, onOpen: (Intent) -> Unit) {
     }
 }
 
-/** Kuzatuv dasturi topilganda: o'chirishdan oldin xavfsizlik, yordam raqamlari. */
+/** Kuzatuv dasturi topilganda: oʻchirishdan oldin xavfsizlik, yordam raqamlari. */
 @Composable
 private fun StalkerwareSafetyCard(onOpen: (Intent) -> Unit) {
     Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(Brand.Warning.copy(alpha = 0.12f)).padding(12.dp)) {
-        Text("O'chirishdan oldin o'qing", fontWeight = FontWeight.SemiBold)
+        Text("Oʻchirishdan oldin oʻqing", fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(4.dp))
         Text(
-            "Bunday dasturlarni ko'pincha yaqin odam o'rnatadi. Dastur o'chirilsa, o'rnatgan odam buni sezishi mumkin. " +
-                "Agar o'zingizni xavf ostida his qilsangiz, avval ishonchli odam yoki mutaxassis bilan maslahatlashing. " +
+            "Bunday dasturlarni koʻpincha yaqin odam oʻrnatadi. Dastur oʻchirilsa, oʻrnatgan odam buni sezishi mumkin. " +
+                "Agar oʻzingizni xavf ostida his qilsangiz, avval ishonchli odam yoki mutaxassis bilan maslahatlashing. " +
                 "Muhim yozishmalarni boshqa xavfsiz qurilmadan qiling.",
             style = MaterialTheme.typography.bodySmall,
         )
@@ -443,7 +443,7 @@ private fun PrivacyTab(privacy: Map<PrivacyGroup, List<AppProfile>>, onOpen: (In
         item {
             Text("Maxfiylik", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text(
-                "Qaysi ilova nimaga ruxsat olgan. Tanimagan ilovangiz bo'lsa, ruxsatini oling yoki o'chiring.",
+                "Qaysi ilova nimaga ruxsat olgan. Tanimagan ilovangiz boʻlsa, ruxsatini oling yoki oʻchiring.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(4.dp))
@@ -452,7 +452,7 @@ private fun PrivacyTab(privacy: Map<PrivacyGroup, List<AppProfile>>, onOpen: (In
         val regular = PrivacyGroup.entries.filterNot { it.sensitive }
         item { SectionTitle("Eng xavfli huquqlar") }
         items(sensitive) { g -> PrivacyGroupCard(g, privacy[g].orEmpty(), onOpen) }
-        item { SectionTitle("Shaxsiy ma'lumotlar") }
+        item { SectionTitle("Shaxsiy ma’lumotlar") }
         items(regular) { g -> PrivacyGroupCard(g, privacy[g].orEmpty(), onOpen) }
     }
 }
@@ -548,16 +548,16 @@ private fun ProtectionTab(
             ProtectionCard(
                 icon = Icons.Filled.Language, on = vpnOn,
                 title = "Veb himoya",
-                text = "Fishing va soxta bank saytlarini barcha ilovalarda to'sadi. Trafigingiz hech qayerga yuborilmaydi.",
-                footer = if (vpnOn) "Bu seansda to'silgan saytlar: $blocked" else
-                    "Eslatma: \"Shaxsiy DNS\" qo'lda yozilgan server bilan yoqilgan bo'lsa, veb himoya ishlamaydi.",
+                text = "Fishing va soxta bank saytlarini barcha ilovalarda toʻsadi. Trafigingiz hech qayerga yuborilmaydi.",
+                footer = if (vpnOn) "Bu seansda toʻsilgan saytlar: $blocked" else
+                    "Eslatma: \"Shaxsiy DNS\" qoʻlda yozilgan server bilan yoqilgan boʻlsa, veb himoya ishlamaydi.",
             ) { Switch(checked = vpnOn, onCheckedChange = { if (it) onStartVpn() else onStopVpn() }) }
         }
         item {
             ProtectionCard(
                 icon = Icons.Filled.Forum, on = state.listenerEnabled,
                 title = "Xabarlar himoyasi",
-                text = "SMS, Telegram va WhatsApp'dagi firibgar xabarlarni aniqlaydi. Matn faqat telefoningizda tahlil qilinadi.",
+                text = "SMS, Telegram va WhatsApp’dagi firibgar xabarlarni aniqlaydi. Matn faqat telefoningizda tahlil qilinadi.",
                 footer = null,
             ) {
                 if (state.listenerEnabled) Pill("Yoqilgan", Brand.Safe)
@@ -567,9 +567,9 @@ private fun ProtectionTab(
         item {
             ProtectionCard(
                 icon = Icons.Filled.Call, on = state.callGuard == true,
-                title = "Qo'ng'iroq himoyasi",
-                text = "Yashirin, chet el va soxtalashtirilgan raqamlardan qo'ng'iroqda ogohlantiradi, firibgar raqamlarni bloklaydi. " +
-                    "Qo'ng'iroqdan keyin SMS kod kelsa — darhol eslatadi. Kontaktlaringiz tekshirilmaydi.",
+                title = "Qoʻngʻiroq himoyasi",
+                text = "Yashirin, chet el va soxtalashtirilgan raqamlardan qoʻngʻiroqda ogohlantiradi, firibgar raqamlarni bloklaydi. " +
+                    "Qoʻngʻiroqdan keyin SMS kod kelsa — darhol eslatadi. Kontaktlaringiz tekshirilmaydi.",
                 footer = null,
             ) {
                 when (state.callGuard) {
@@ -583,8 +583,8 @@ private fun ProtectionTab(
             ProtectionCard(
                 icon = Icons.Filled.InstallMobile, on = true,
                 title = "APK faylni tekshirish",
-                text = "Telegram yoki boshqa joydan kelgan ilova faylini o'rnatishdan OLDIN tekshiring. " +
-                    "Faylni ochganda \"Himoyachi: tekshirish\" ni tanlasangiz ham bo'ladi.",
+                text = "Telegram yoki boshqa joydan kelgan ilova faylini oʻrnatishdan OLDIN tekshiring. " +
+                    "Faylni ochganda \"Himoyachi: tekshirish\" ni tanlasangiz ham boʻladi.",
                 footer = null,
             ) { OutlinedButton(onClick = onPickApk) { Text("Tanlash") } }
         }
@@ -592,9 +592,9 @@ private fun ProtectionTab(
         item { FeedCard(state.feed, onUpdateFeed) }
         item {
             Text(
-                "Tahdid ma'lumotlari manbalari: abuse.ch URLhaus va MalwareBazaar (CC0), " +
+                "Tahdid ma’lumotlari manbalari: abuse.ch URLhaus va MalwareBazaar (CC0), " +
                     "Phishing.Database (MIT), AssoEchap Stalkerware Indicators (CC BY 4.0), " +
-                    "shuningdek mahalliy tekshirilgan ro'yxatlar.",
+                    "shuningdek mahalliy tekshirilgan roʻyxatlar.",
                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),
             )
@@ -608,7 +608,7 @@ private fun ProtectionTab(
                         Column {
                             Text("Xabar yoki havolani tekshirish", fontWeight = FontWeight.SemiBold)
                             Text(
-                                "Shubhali xabarni nusxalab, shu yerga qo'ying",
+                                "Shubhali xabarni nusxalab, shu yerga qoʻying",
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
@@ -744,13 +744,13 @@ private fun WifiCard(state: UiState, onOpen: (Intent) -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconBadge(Icons.Filled.Wifi, color, 40.dp)
                 Spacer(Modifier.width(12.dp))
-                Text("Wi-Fi tarmog'i", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                Text("Wi-Fi tarmogʻi", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 Pill(w.verdict.labelUz, color)
             }
             Spacer(Modifier.height(8.dp))
             if (w.verdict == WifiVerdict.NOT_WIFI) {
                 Text(
-                    "Ochiq yoki eskirgan Wi-Fi tarmog'iga ulansangiz, darhol ogohlantiramiz.",
+                    "Ochiq yoki eskirgan Wi-Fi tarmogʻiga ulansangiz, darhol ogohlantiramiz.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
@@ -773,7 +773,7 @@ private fun FeedCard(feed: FeedInfo, onUpdate: () -> Unit) {
         icon = Icons.Filled.Storage, on = fresh,
         title = "Tahdidlar bazasi",
         text = "${groupDigits(feed.domains)} ta xavfli sayt · ${groupDigits(feed.hashes)} ta zararli fayl. " +
-            (feed.version?.let { "Versiya: ${formatVersion(it)}." } ?: "Hozircha ilova ichidagi boshlang'ich baza."),
+            (feed.version?.let { "Versiya: ${formatVersion(it)}." } ?: "Hozircha ilova ichidagi boshlangʻich baza."),
         footer = buildString {
             if (feed.lastCheck > 0) append("Oxirgi tekshiruv: ${formatTime(feed.lastCheck)}")
             feed.lastResult?.let { append(" — $it") }
@@ -785,7 +785,7 @@ private fun FeedCard(feed: FeedInfo, onUpdate: () -> Unit) {
     }
 }
 
-/** 387953 → "387 953" (o'zbek yozuvida minglar bo'sh joy bilan ajratiladi). */
+/** 387953 → "387 953" (oʻzbek yozuvida minglar boʻsh joy bilan ajratiladi). */
 internal fun groupDigits(n: Int): String = n.toString().reversed().chunked(3).joinToString(" ").reversed()
 
 /** 202612210600 → "21.12.2026 06:00 (UTC)" */

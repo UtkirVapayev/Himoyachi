@@ -2,7 +2,7 @@ package uz.himoyachi.core
 
 /**
  * SMS va messenjer xabarlarida firibgarlik belgilarini aniqlaydi.
- * O'zbek (lotin va kirill) hamda rus tillaridagi iboralarni tushunadi.
+ * Oʻzbek (lotin va kirill) hamda rus tillaridagi iboralarni tushunadi.
  * Matn faqat telefon ichida tahlil qilinadi va hech qayerga yuborilmaydi.
  */
 enum class TextVerdict(val labelUz: String) {
@@ -19,9 +19,9 @@ class ScamTextDetector(private val phishing: PhishingDetector = PhishingDetector
 
     private val rules = listOf(
         Rule(
-            35, "Tasdiqlash kodini so'rayapti (bank xodimi buni hech qachon so'ramaydi)",
-            // Faqat kodni SO'RASH iboralari: banklarning o'z SMS'ida ham "tasdiqlash kodi" bor,
-            // uni firibgarlik deb belgilash har bir to'lovda behuda ogohlantirish beradi.
+            35, "Tasdiqlash kodini soʻrayapti (bank xodimi buni hech qachon soʻramaydi)",
+            // Faqat kodni SOʻRASH iboralari: banklarning oʻz SMS’ida ham "tasdiqlash kodi" bor,
+            // uni firibgarlik deb belgilash har bir toʻlovda behuda ogohlantirish beradi.
             listOf(
                 "kodni ayting", "kodni ayt ", "kodni aytib", "kodni yuboring", "kodni yozib yuboring", "kodni bering",
                 "kodni menga", "smsdagi kodni", "кодни айтинг", "кодни юборинг", "кодни беринг",
@@ -29,28 +29,28 @@ class ScamTextDetector(private val phishing: PhishingDetector = PhishingDetector
             ),
         ),
         Rule(
-            30, "Karta ma'lumotlarini so'rayapti",
+            30, "Karta ma’lumotlarini soʻrayapti",
             listOf(
                 "karta raqami", "karta raqamingiz", "kartangiz raqami", "amal qilish muddati", "cvv", "cvc",
                 "карта рақами", "номер карты", "срок действия карты", "данные карты",
             ),
         ),
         Rule(
-            25, "Ilova yoki fayl o'rnatishga undayapti",
+            25, "Ilova yoki fayl oʻrnatishga undayapti",
             listOf(
-                ".apk", " apk", "ilovani yuklab", "ilovani o'rnating", "dasturni o'rnating", "faylni oching",
+                ".apk", " apk", "ilovani yuklab", "ilovani oʻrnating", "dasturni oʻrnating", "faylni oching",
                 "иловани юклаб", "скачайте приложение", "установите приложение", "откройте файл",
             ),
         ),
         Rule(
             20, "Bank yoki xavfsizlik xizmati nomidan gapiryapti",
             listOf(
-                "bank xodimi", "xavfsizlik xizmati", "bankdan qo'ng'iroq", "банк ходими", "хавфсизлик хизмати",
+                "bank xodimi", "xavfsizlik xizmati", "bankdan qoʻngʻiroq", "банк ходими", "хавфсизлик хизмати",
                 "служба безопасности", "сотрудник банка", "ваш банк",
             ),
         ),
         Rule(
-            15, "Shoshiltiryapti yoki qo'rqityapti",
+            15, "Shoshiltiryapti yoki qoʻrqityapti",
             listOf(
                 "zudlik bilan", "shoshiling", "bloklandi", "bloklanadi", "muzlatildi", "oxirgi imkoniyat",
                 "24 soat ichida", "шошилинг", "блокланди", "срочно", "заблокирован", "будет заблокирована",
@@ -58,16 +58,16 @@ class ScamTextDetector(private val phishing: PhishingDetector = PhishingDetector
             ),
         ),
         Rule(
-            15, "Yutuq yoki sovg'a va'da qilyapti",
+            15, "Yutuq yoki sovgʻa va’da qilyapti",
             listOf(
-                "yutuq", "yutdingiz", "sovg'a", "bonus", "aksiya", "pul mukofoti", "ютуқ", "ютдингиз", "совға",
+                "yutuq", "yutdingiz", "sovgʻa", "bonus", "aksiya", "pul mukofoti", "ютуқ", "ютдингиз", "совға",
                 "выиграли", "выигрыш", "приз", "подарок", "бонус",
             ),
         ),
         Rule(
-            15, "Pul o'tkazishni so'rayapti",
+            15, "Pul oʻtkazishni soʻrayapti",
             listOf(
-                "pul o'tkazing", "pul tashlang", "kartaga o'tkazing", "пул ўтказинг", "переведите", "скиньте",
+                "pul oʻtkazing", "pul tashlang", "kartaga oʻtkazing", "пул ўтказинг", "переведите", "скиньте",
                 "отправьте деньги",
             ),
         ),
@@ -80,12 +80,12 @@ class ScamTextDetector(private val phishing: PhishingDetector = PhishingDetector
 
         if (context.recentUnknownCall && isOneTimeCode(norm)) {
             score += 55
-            reasons += "Notanish raqamdan qo'ng'iroqdan ${context.unknownCallMinutesAgo} daqiqa o'tib tasdiqlash kodi keldi. " +
-                "Agar o'sha odam kodni so'rasa — bu firibgar. Kodni HECH KIMGA aytmang."
+            reasons += "Notanish raqamdan qoʻngʻiroqdan ${context.unknownCallMinutesAgo} daqiqa oʻtib tasdiqlash kodi keldi. " +
+                "Agar oʻsha odam kodni soʻrasa — bu firibgar. Kodni HECH KIMGA aytmang."
         }
 
         for (rule in rules) {
-            if (rule.phrases.any { norm.contains(it) }) {
+            if (rule.phrases.any { norm.contains(normalize(it)) }) {
                 score += rule.points
                 reasons += rule.reasonUz
             }
@@ -119,7 +119,7 @@ class ScamTextDetector(private val phishing: PhishingDetector = PhishingDetector
         return TextAnalysis(verdict, score, reasons.distinct(), urls)
     }
 
-    /** Bir martalik tasdiqlash kodi bor xabarmi (bank, to'lov tizimi, messenjer). */
+    /** Bir martalik tasdiqlash kodi bor xabarmi (bank, toʻlov tizimi, messenjer). */
     fun isOneTimeCode(normalizedText: String): Boolean =
         OTP_WORDS.any { normalizedText.contains(it) } && OTP_DIGITS.containsMatchIn(normalizedText)
 

@@ -9,7 +9,7 @@ import uz.himoyachi.work.NewAppScanWorker
 
 class HimoyachiApp : Application() {
 
-    /** Har doim to'liq tayyor obyekt; yangilanishda butunlay almashtiriladi. */
+    /** Har doim toʻliq tayyor obyekt; yangilanishda butunlay almashtiriladi. */
     @Volatile
     lateinit var intel: ThreatIntel
         private set

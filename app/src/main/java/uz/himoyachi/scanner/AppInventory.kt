@@ -17,7 +17,7 @@ import java.io.File
 import java.security.MessageDigest
 
 /**
- * O'rnatilgan ilovalar haqida ma'lumot yig'adi va ularni xavf dvigateliga beradi.
+ * Oʻrnatilgan ilovalar haqida ma’lumot yigʻadi va ularni xavf dvigateliga beradi.
  * Hamma ishlar fon oqimida bajarilishi kerak (APK xeshini hisoblash sekin).
  */
 class AppInventory(private val context: Context, private val engine: AppRiskEngine) {
@@ -29,7 +29,7 @@ class AppInventory(private val context: Context, private val engine: AppRiskEngi
         PackageManager.GET_RECEIVERS or
         SigningCerts.flag
 
-    /** Hozir yoqilgan Accessibility, bildirishnoma o'quvchi va admin paketlari. */
+    /** Hozir yoqilgan Accessibility, bildirishnoma oʻquvchi va admin paketlari. */
     private class SystemGrants(val accessibility: Set<String>, val listeners: Set<String>, val admins: Set<String>)
 
     private fun systemGrants(): SystemGrants {
@@ -163,7 +163,7 @@ class AppInventory(private val context: Context, private val engine: AppRiskEngi
     }.getOrNull()
 
     private companion object {
-        /** Juda katta APK'lar (o'yinlar) xeshlanmaydi: batareyani tejash uchun. */
+        /** Juda katta APK’lar (oʻyinlar) xeshlanmaydi: batareyani tejash uchun. */
         const val MAX_HASH_BYTES = 300L * 1024 * 1024
     }
 }

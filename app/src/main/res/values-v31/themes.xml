@@ -2,7 +2,7 @@
 <resources>
     <style name="Theme.Himoyachi" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/brand_navy</item>
-        <!-- Android 12+ ochilish ekrani: to'q ko'k fon va qalqon ikonkasi -->
+        <!-- Android 12+ ochilish ekrani: toʻq koʻk fon va qalqon ikonkasi -->
         <item name="android:windowSplashScreenBackground">@color/brand_navy</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
     </style>

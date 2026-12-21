@@ -12,7 +12,7 @@ data class DeviceCheck(
 
 enum class OverallStatus(val labelUz: String) {
     PROTECTED("Himoyalangan"),
-    ATTENTION("E'tibor talab qiladi"),
+    ATTENTION("E’tibor talab qiladi"),
     DANGER("Xavf ostida"),
 }
 
@@ -20,7 +20,7 @@ data class SecuritySummary(val score: Int, val status: OverallStatus, val headli
 
 /**
  * Qurilma tekshiruvi va ilovalar xavfini bitta 0–100 balga jamlaydi.
- * Bitta o'ta xavfli ilova bo'lsa ham holat "Xavf ostida" bo'ladi:
+ * Bitta oʻta xavfli ilova boʻlsa ham holat "Xavf ostida" boʻladi:
  * zararli dastur sozlamalardagi har qanday yaxshilikni bekor qiladi.
  */
 object SecurityScore {
@@ -39,10 +39,10 @@ object SecurityScore {
         }
         val stalker = apps.any { a -> a.findings.any { it.code == AppRiskEngine.STALKERWARE } }
         val headline = when {
-            // Kuzatuv dasturini shoshib o'chirish uni o'rnatgan odamga bildirilishi mumkin — boshqa maslahat.
-            stalker -> "Kuzatuv dasturi topildi — o'chirishdan oldin batafsil o'qing"
-            critical > 0 -> "$critical ta o'ta xavfli ilova topildi — darhol o'chiring"
-            high > 0 -> "$high ta shubhali ilovani ko'rib chiqing"
+            // Kuzatuv dasturini shoshib oʻchirish uni oʻrnatgan odamga bildirilishi mumkin — boshqa maslahat.
+            stalker -> "Kuzatuv dasturi topildi — oʻchirishdan oldin batafsil oʻqing"
+            critical > 0 -> "$critical ta oʻta xavfli ilova topildi — darhol oʻchiring"
+            high > 0 -> "$high ta shubhali ilovani koʻrib chiqing"
             checks.any { !it.passed } -> "${checks.count { !it.passed }} ta sozlamani tuzatish kerak"
             else -> "Telefoningiz himoyalangan"
         }

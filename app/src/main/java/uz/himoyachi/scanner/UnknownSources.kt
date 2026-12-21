@@ -8,8 +8,8 @@ import android.os.Build
 import uz.himoyachi.core.AppRiskEngine
 
 /**
- * "Noma'lum manbalardan o'rnatish" ruxsati berilgan ilovalar (Telegram, brauzer, fayl menejeri...).
- * Rasmiy do'konlar bu ruxsatga tabiiy ravishda ega — ular ro'yxatga kirmaydi.
+ * "Noma’lum manbalardan oʻrnatish" ruxsati berilgan ilovalar (Telegram, brauzer, fayl menejeri...).
+ * Rasmiy doʻkonlar bu ruxsatga tabiiy ravishda ega — ular roʻyxatga kirmaydi.
  */
 object UnknownSources {
     data class App(val packageName: String, val label: String)

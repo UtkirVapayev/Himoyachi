@@ -22,17 +22,17 @@ import java.util.zip.GZIPInputStream
  * 3f9a…(64 belgi)
  * ```
  * Siqilgan fayl ECDSA P-256 (SHA-256) bilan imzolanadi. Telefon imzoni ilova
- * ichiga yozilgan ochiq kalit bilan tekshiradi: imzosiz yoki o'zgartirilgan
- * baza hech qachon qabul qilinmaydi, hatto server buzilgan bo'lsa ham.
+ * ichiga yozilgan ochiq kalit bilan tekshiradi: imzosiz yoki oʻzgartirilgan
+ * baza hech qachon qabul qilinmaydi, hatto server buzilgan boʻlsa ham.
  */
 data class ThreatFeed(
     val version: Long,
     val created: String,
     val domains: Set<String>,
     val sha256: Set<String>,
-    /** Hech qachon to'silmaydigan domenlar (serverdagi oq ro'yxat). */
+    /** Hech qachon toʻsilmaydigan domenlar (serverdagi oq roʻyxat). */
     val allow: Set<String> = emptySet(),
-    /** Faqat o'zi himoyalangan domenlar (xostinglar): subdomenlari to'silishi mumkin. */
+    /** Faqat oʻzi himoyalangan domenlar (xostinglar): subdomenlari toʻsilishi mumkin. */
     val allowExact: Set<String> = emptySet(),
     /** Bloom filtri fayli (phish.bloom) SHA-256 xeshi: fayl imzolangan baza orqali tasdiqlanadi. */
     val bloomSha256: String? = null,
@@ -55,7 +55,7 @@ object ThreatFeedFormat {
     private val PACKAGE = Regex("^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)+$")
     private val CERT_SHA1 = Regex("^[0-9A-F]{40}$")
 
-    /** "kalit<TAB>qiymat" qatori; qiymat bo'lmasa — kalitning o'zi. */
+    /** "kalit<TAB>qiymat" qatori; qiymat boʻlmasa — kalitning oʻzi. */
     private fun pair(line: String): Pair<String, String>? {
         val k = line.substringBefore('\t').trim()
         if (k.isEmpty()) return null
@@ -65,7 +65,7 @@ object ThreatFeedFormat {
 
     fun parse(text: String): ThreatFeed {
         val lines = text.lineSequence().map { it.trim() }.iterator()
-        require(lines.hasNext() && lines.next() == MAGIC) { "Noma'lum format" }
+        require(lines.hasNext() && lines.next() == MAGIC) { "Noma’lum format" }
 
         var version = -1L
         var created = ""
@@ -99,10 +99,10 @@ object ThreatFeedFormat {
                 section == "[stalkerware-certs]" -> pair(line)?.let { (k, v) -> if (CERT_SHA1.matches(k.uppercase())) stalkerCerts[k.uppercase()] = v }
                 section == "[domains]" -> line.lowercase().trimEnd('.').let { if (DOMAIN.matches(it)) domains += it }
                 section == "[sha256]" -> line.lowercase().let { if (SHA256.matches(it)) hashes += it }
-                // Noma'lum bo'limlar e'tiborsiz qoldiriladi: kelajakdagi versiyalar bilan moslik.
+                // Noma’lum boʻlimlar e’tiborsiz qoldiriladi: kelajakdagi versiyalar bilan moslik.
             }
         }
-        require(version > 0) { "Versiya ko'rsatilmagan" }
+        require(version > 0) { "Versiya koʻrsatilmagan" }
         return ThreatFeed(version, created, domains, hashes, allow, allowExact, bloomSha, bloomCount, phones, stalkerPackages, stalkerCerts)
     }
 
@@ -127,7 +127,7 @@ object ThreatFeedFormat {
         feed.stalkerCerts.toSortedMap().forEach { (k, v) -> appendLine("$k\t$v") }
     }
 
-    /** Gzip'ni hajm chegarasi bilan ochadi ("siqilgan bomba"dan himoya). */
+    /** Gzip’ni hajm chegarasi bilan ochadi ("siqilgan bomba"dan himoya). */
     fun gunzip(data: ByteArray, limit: Long = MAX_UNCOMPRESSED_BYTES): ByteArray {
         val out = ByteArrayOutputStream()
         GZIPInputStream(data.inputStream()).use { input ->
@@ -166,7 +166,7 @@ class FeedVerifier(publicKeyBase64: String) {
     }.getOrDefault(false)
 
     /**
-     * Avval imzo, keyin ochish va o'qish, oxirida versiya tekshiriladi.
+     * Avval imzo, keyin ochish va oʻqish, oxirida versiya tekshiriladi.
      * [currentVersion] dan eski yoki teng baza rad etiladi — hujumchi eski
      * (zararli dasturlarni hali bilmaydigan) bazani qayta yubora olmasligi uchun.
      */

@@ -3,7 +3,7 @@ package uz.himoyachi.guard
 import android.content.Context
 import uz.himoyachi.core.MessageContext
 
-/** Oxirgi notanish qo'ng'iroq vaqti — "qo'ng'iroq + kod" ssenariysini aniqlash uchun. Faqat vaqt saqlanadi, raqam emas. */
+/** Oxirgi notanish qoʻngʻiroq vaqti — "qoʻngʻiroq + kod" ssenariysini aniqlash uchun. Faqat vaqt saqlanadi, raqam emas. */
 object CallContext {
     private const val PREFS = "call_context"
     private const val KEY = "last_unknown_call"

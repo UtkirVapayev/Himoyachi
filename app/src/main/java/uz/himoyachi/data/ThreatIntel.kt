@@ -11,7 +11,7 @@ import uz.himoyachi.core.ThreatFeed
 /**
  * Tahdidlar bazasi va ular asosida qurilgan dvigatellar.
  *
- * Ikki manba birlashtiriladi: ilova ichidagi boshlang'ich ro'yxatlar (assets)
+ * Ikki manba birlashtiriladi: ilova ichidagi boshlangʻich roʻyxatlar (assets)
  * va serverdan kelgan, imzosi tekshirilgan oxirgi yangilanish ([FeedStore]).
  * Yangilanish kelganda butun obyekt yangisiga almashtiriladi.
  */

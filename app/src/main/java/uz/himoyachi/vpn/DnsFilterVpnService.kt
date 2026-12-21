@@ -26,12 +26,12 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 /**
- * Fishing saytlarini DNS darajasida to'suvchi lokal VPN.
+ * Fishing saytlarini DNS darajasida toʻsuvchi lokal VPN.
  *
  * Telefon trafigi tashqi serverga yuborilmaydi: VPN faqat soxta DNS manziliga
- * (10.111.0.53) yo'naltirilgan so'rovlarni oladi. Har bir domen telefonning o'zida
- * tekshiriladi; xavfli bo'lsa "bunday sayt yo'q" deb javob qaytariladi, aks holda
- * so'rov oddiy DNS serverga uzatiladi. Qolgan internet trafigi VPN'dan o'tmaydi.
+ * (10.111.0.53) yoʻnaltirilgan soʻrovlarni oladi. Har bir domen telefonning oʻzida
+ * tekshiriladi; xavfli boʻlsa "bunday sayt yoʻq" deb javob qaytariladi, aks holda
+ * soʻrov oddiy DNS serverga uzatiladi. Qolgan internet trafigi VPN’dan oʻtmaydi.
  */
 class DnsFilterVpnService : VpnService() {
 
@@ -99,7 +99,7 @@ class DnsFilterVpnService : VpnService() {
         synchronized(out) { runCatching { out.write(packet) } }
     }
 
-    /** So'rovni haqiqiy DNS serverga uzatadi. Soket VPN'dan tashqarida ishlaydi (protect). */
+    /** Soʻrovni haqiqiy DNS serverga uzatadi. Soket VPN’dan tashqarida ishlaydi (protect). */
     private fun forward(dns: ByteArray): ByteArray? {
         for (server in UPSTREAM) {
             try {
@@ -159,7 +159,7 @@ class DnsFilterVpnService : VpnService() {
         private val _blocked = MutableStateFlow(0)
         val blockedCount: StateFlow<Int> = _blocked
 
-        /** Chaqirishdan oldin [VpnService.prepare] orqali foydalanuvchi ruxsati olingan bo'lishi kerak. */
+        /** Chaqirishdan oldin [VpnService.prepare] orqali foydalanuvchi ruxsati olingan boʻlishi kerak. */
         fun start(context: Context) {
             val i = Intent(context, DnsFilterVpnService::class.java)
             if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(i) else context.startService(i)
