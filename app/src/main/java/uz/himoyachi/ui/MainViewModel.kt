@@ -25,6 +25,13 @@ import uz.himoyachi.core.TextAnalysis
 import uz.himoyachi.guard.ScamNotificationListener
 import uz.himoyachi.intel
 import uz.himoyachi.scanner.AppInventory
+import uz.himoyachi.scanner.UnknownSources
+import uz.himoyachi.core.Hardening
+import uz.himoyachi.core.HardeningPlan
+import uz.himoyachi.vpn.DnsFilterVpnService
+import androidx.core.app.NotificationManagerCompat
+import java.time.Duration
+import java.time.Instant
 import uz.himoyachi.work.FeedUpdateWorker
 
 data class UiState(
@@ -39,6 +46,8 @@ data class UiState(
     val wifi: WifiAssessment = WifiMonitor.state.value,
     /** null — bu Android versiyasida qo'ng'iroq himoyasi yo'q (Android 10+ kerak). */
     val callGuard: Boolean? = null,
+    val hardening: HardeningPlan? = null,
+    val unknownSourceApps: List<UnknownSources.App> = emptyList(),
 )
 
 data class FeedInfo(
@@ -65,6 +74,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         refreshFeedInfo()
         viewModelScope.launch {
             WifiMonitor.state.collect { w -> _state.update { it.copy(wifi = w) } }
+        }
+        viewModelScope.launch {
+            DnsFilterVpnService.running.collect { refreshHardening() }
         }
         viewModelScope.launch {
             WorkManager.getInstance(ctx).getWorkInfosForUniqueWorkFlow(FeedUpdateWorker.UNIQUE_NOW).collect { infos ->
@@ -120,6 +132,28 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun refreshPermissions() {
         _state.update { it.copy(listenerEnabled = ScamNotificationListener.isEnabled(ctx), callGuard = callGuardState()) }
         refreshFeedInfo()
+        refreshHardening()
+    }
+
+    /** "Maksimal himoya" rejasini joriy holatdan qayta hisoblaydi (fon oqimida). */
+    fun refreshHardening() {
+        viewModelScope.launch {
+            val unknown = withContext(Dispatchers.IO) { runCatching { UnknownSources.allowedApps(ctx) }.getOrDefault(emptyList()) }
+            val s = _state.value
+            val ageHours = ctx.intel.feed?.created?.let { created ->
+                runCatching { Duration.between(Instant.parse(created), Instant.now()).toHours() }.getOrNull()
+            }
+            val plan = Hardening.plan(
+                unknownSourceApps = unknown.map { it.label },
+                webProtection = DnsFilterVpnService.running.value,
+                messageProtection = ScamNotificationListener.isEnabled(ctx),
+                callProtection = callGuardState(),
+                screenLock = s.checks.firstOrNull { it.id == "screen_lock" }?.passed ?: true,
+                notificationsAllowed = NotificationManagerCompat.from(ctx).areNotificationsEnabled(),
+                databaseAgeHours = ageHours,
+            )
+            _state.update { it.copy(hardening = plan, unknownSourceApps = unknown) }
+        }
     }
 
     private fun callGuardState(): Boolean? {

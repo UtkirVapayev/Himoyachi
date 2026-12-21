@@ -13,6 +13,7 @@ MVP'ning asosiy modullarini o'z ichiga oladi.
 | SMS va messenjer firibgarligi detektori (o'zbek lotin/kirill + rus) | `core/ScamTextDetector.kt`, `app/guard/ScamNotificationListener.kt` | Tayyor |
 | Yangi o'rnatilgan ilovalarni avtomatik tekshirish | `app/work/NewAppScanWorker.kt` | Tayyor |
 | Xabar yoki havolani qo'lda tekshirish | `app/ui/Screens.kt` | Tayyor |
+| "Maksimal himoya": qadamma-qadam to'liq himoyalash rejasi, noma'lum manbalardan o'rnatish ruxsati berilgan ilovalar | `core/Hardening.kt`, `app/scanner/UnknownSources.kt` | Tayyor |
 | Kuzatuv dasturlarini (stalkerware) aniqlash: paket nomi va imzo sertifikati bo'yicha, xavfsiz ogohlantirish, yordam raqamlari | `core/AppRiskEngine.kt` (StalkerwareIndex), `app/scanner/SigningCerts.kt` | Tayyor |
 | Qo'ng'iroq himoyasi: yashirin, chet el va soxta raqamlar, firibgar raqamlar ro'yxati, "qo'ng'iroq + SMS kod" ssenariysi | `core/CallRules.kt`, `app/guard/CallGuardService.kt` | Tayyor |
 | Wi-Fi xavfsizligi (ochiq/WEP tarmoq, kirish sahifasi, "Shaxsiy DNS" tekshiruvi) va ogohlantirish | `core/WifiAssessment.kt`, `app/audit/WifiMonitor.kt` | Tayyor |
@@ -61,7 +62,7 @@ Manbalar ilovaning Himoya bo'limida ham ko'rsatiladi (CC BY talabi).
 
 ```
 himoyachi/
-├── core/   Android'ga bog'liq bo'lmagan himoya mantiqi + 62 ta unit test
+├── core/   Android'ga bog'liq bo'lmagan himoya mantiqi + 67 ta unit test
 └── app/    Android ilova: skaner, VPN, bildirishnomalar, interfeys (Jetpack Compose)
 ```
 
