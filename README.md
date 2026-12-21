@@ -21,11 +21,19 @@ MVP'ning asosiy modullarini o'z ichiga oladi.
 ```
 data/threats/*.txt ─┐
 URLhaus (abuse.ch) ─┼─► tools/feed/build_feed.py ─► imzo (ECDSA P-256) ─► `feed` branchi ─► telefonlar (har 6 soatda)
-MalwareBazaar ──────┘        (GitHub Actions, har 6 soatda)
+MalwareBazaar ──────┤        (GitHub Actions, har 6 soatda)
+Phishing.Database ──┘  → phish.bloom (~390 ming fishing domeni, ~1,4 MB, kuniga bir marta)
 ```
 
+- **Fishing filtri (Bloom)** — [Phishing.Database](https://github.com/mitchellkrogza/Phishing.Database) (MIT)
+  ro'yxati telefonda ixcham Bloom filtri sifatida saqlanadi. Xato ehtimoli ~1/1 000 000; rasmiy va mashhur
+  saytlar filtrdan oldin oq ro'yxat orqali o'tkaziladi. Filtr fayli xeshi imzolangan bazada turadi.
+  Mobil internetda yangi filtr Wi-Fi'gacha kutadi, eski filtr ishlayveradi.
+
 - **Mahalliy ro'yxatlar** — `data/threats/domains.txt` (fishing domenlar) va `sha256.txt` (zararli APK xeshlari).
-  Faqat tasdiqlangan yozuvlarni, manbasi va sanasi bilan qo'shing. `allowlist.txt` — hech qachon to'silmaydigan domenlar.
+  Faqat tasdiqlangan yozuvlarni, manbasi va sanasi bilan qo'shing.
+- **Oq ro'yxatlar** — `allowlist.txt`: domen va barcha subdomenlari hech qachon to'silmaydi (banklar, Google...);
+  `hosting.txt`: faqat domenning o'zi himoyalangan (pages.dev, github.io...), foydalanuvchi subdomenlari to'silishi mumkin.
 - **Imzo** — telefon faqat ilova ichidagi ochiq kalitga mos imzoli bazani qabul qiladi. Server yoki tarmoq
   buzilsa ham soxta baza o'tmaydi; eski versiyaga qaytarish ham rad etiladi.
 - **Kerakli GitHub Secrets** (Settings → Secrets and variables → Actions):
@@ -37,7 +45,7 @@ MalwareBazaar ──────┘        (GitHub Actions, har 6 soatda)
 
 ```
 himoyachi/
-├── core/   Android'ga bog'liq bo'lmagan himoya mantiqi + 31 ta unit test
+├── core/   Android'ga bog'liq bo'lmagan himoya mantiqi + 37 ta unit test
 └── app/    Android ilova: skaner, VPN, bildirishnomalar, interfeys (Jetpack Compose)
 ```
 

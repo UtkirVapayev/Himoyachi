@@ -14,7 +14,12 @@ data class DomainVerdict(val domain: String, val action: UrlAction, val score: I
 class PhishingDetector(
     blockedDomains: Collection<String> = emptyList(),
     officialDomains: Collection<String> = DEFAULT_OFFICIAL_DOMAINS,
+    /** Yuz minglab fishing domenlari (Phishing.Database va b.) — aniq nom bo'yicha. */
+    private val bloom: DomainBloom? = null,
+    /** Faqat o'zi himoyalangan xosting domenlari (masalan, pages.dev). */
+    exactAllow: Collection<String> = emptyList(),
 ) {
+    private val allowExact = exactAllow.map(::normalize).toHashSet()
     private val blocked = blockedDomains.map(::normalize).toHashSet()
     private val official = officialDomains.map(::normalize).toHashSet()
 
@@ -22,11 +27,14 @@ class PhishingDetector(
         val domain = normalize(rawDomain)
         if (domain.isEmpty()) return DomainVerdict(domain, UrlAction.ALLOW, 0, emptyList())
 
-        if (matchesSuffix(domain, official)) {
+        if (domain in allowExact || matchesSuffix(domain, official)) {
             return DomainVerdict(domain, UrlAction.ALLOW, 0, listOf("Rasmiy domen"))
         }
         if (matchesSuffix(domain, blocked)) {
             return DomainVerdict(domain, UrlAction.BLOCK, 100, listOf("Fishing saytlar bazasida bor"))
+        }
+        if (bloom != null && bloom.mightContain(domain)) {
+            return DomainVerdict(domain, UrlAction.BLOCK, 100, listOf("Xalqaro fishing saytlar bazasida bor"))
         }
 
         var score = 0

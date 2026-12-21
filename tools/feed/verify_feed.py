@@ -19,3 +19,12 @@ try:
 except Exception:
     sys.exit("XATO: imzo ilovadagi ochiq kalitga mos emas. FEED_SIGNING_KEY secret'ini tekshiring.")
 print("Imzo ilovadagi kalit bilan tasdiqlandi")
+
+import gzip, hashlib
+text = gzip.decompress((out / "feed.txt.gz").read_bytes()).decode()
+m = re.search(r"^bloom-sha256: ([0-9a-f]{64})$", text, re.M)
+if m:
+    actual = hashlib.sha256((out / "phish.bloom").read_bytes()).hexdigest()
+    if actual != m.group(1):
+        sys.exit("XATO: phish.bloom bazadagi xeshga mos emas")
+    print("Fishing filtri bazadagi xesh bilan tasdiqlandi")

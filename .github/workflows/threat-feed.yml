@@ -31,11 +31,20 @@ jobs:
 
       - run: pip install "cryptography>=42"
 
+      - name: Avvalgi bazani olish (fishing filtrini kuniga bir marta qurish uchun)
+        run: |
+          mkdir -p prev
+          if git fetch -q --depth=1 origin feed; then
+            git archive FETCH_HEAD | tar -x -C prev
+          else
+            echo "Avvalgi baza yo'q"
+          fi
+
       - name: Bazani yig'ish va imzolash
         env:
           FEED_SIGNING_KEY: ${{ secrets.FEED_SIGNING_KEY }}
           ABUSECH_AUTH_KEY: ${{ secrets.ABUSECH_AUTH_KEY }}
-        run: python tools/feed/build_feed.py --out public
+        run: python tools/feed/build_feed.py --out public --prev prev
 
       - name: Imzoni ilovadagi ochiq kalit bilan tekshirish
         run: python tools/feed/verify_feed.py public

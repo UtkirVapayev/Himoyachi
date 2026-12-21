@@ -1,6 +1,7 @@
 package uz.himoyachi.work
 
 import android.content.Context
+import android.net.ConnectivityManager
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -15,6 +16,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import uz.himoyachi.BuildConfig
 import uz.himoyachi.HimoyachiApp
+import uz.himoyachi.core.DomainBloom
 import uz.himoyachi.core.FeedResult
 import uz.himoyachi.core.RiskLevel
 import uz.himoyachi.data.FeedStore
@@ -51,8 +53,16 @@ class FeedUpdateWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker
         val current = ctx.intel.feed?.version ?: 0
         val message = when (val r = store.verifier.open(gz, sig, current)) {
             is FeedResult.Accepted -> {
+                val bloom = when (val b = fetchBloomIfNeeded(ctx, store, r.feed.bloomSha256)) {
+                    BloomFetch.Corrupt -> {
+                        prefs.edit().putString(KEY_LAST_RESULT, "Fishing filtri imzoga mos emas — rad etildi").apply()
+                        return@withContext Result.retry()
+                    }
+                    is BloomFetch.Got -> b.bytes
+                    BloomFetch.NotNeeded, BloomFetch.Deferred -> null
+                }
                 val oldHashes = ctx.intel.knownHashes
-                store.save(gz, sig)
+                store.save(gz, sig, bloom)
                 (ctx as HimoyachiApp).reloadIntel()
                 rescanForNewHashes(ctx, r.feed.sha256 - oldHashes)
                 "Yangilandi"
@@ -63,6 +73,26 @@ class FeedUpdateWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker
         }
         prefs.edit().putString(KEY_LAST_RESULT, message).apply()
         Result.success(workDataOf(KEY_LAST_RESULT to message))
+    }
+
+    private sealed class BloomFetch {
+        data object NotNeeded : BloomFetch()
+        /** Mobil internet: katta faylni Wi-Fi'gacha kutamiz, eski filtr ishlayveradi. */
+        data object Deferred : BloomFetch()
+        data object Corrupt : BloomFetch()
+        class Got(val bytes: ByteArray) : BloomFetch()
+    }
+
+    private fun fetchBloomIfNeeded(ctx: Context, store: FeedStore, expectedSha: String?): BloomFetch {
+        if (expectedSha == null || expectedSha == store.storedBloomSha()) return BloomFetch.NotNeeded
+        val metered = ctx.getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered ?: true
+        if (metered && store.hasBloom()) return BloomFetch.Deferred
+        val bytes = download(BuildConfig.FEED_URL + "phish.bloom", MAX_BYTES)
+        // Fayl imzolangan bazadagi xeshga mos bo'lishi va to'g'ri o'qilishi shart.
+        if (FeedStore.sha256(bytes) != expectedSha || runCatching { DomainBloom.parse(bytes) }.isFailure) {
+            return BloomFetch.Corrupt
+        }
+        return BloomFetch.Got(bytes)
     }
 
     /** Yangi qo'shilgan xeshlar o'rnatilgan ilovalarga mos kelsa — ogohlantirish. */
