@@ -26,7 +26,7 @@ import uz.himoyachi.scanner.ApkInspector
 
 /**
  * Har bir ekranni emulyatorsiz (Robolectric) chizib, PNG suratga oladi.
- * Natija: app/build/outputs/roborazzi/*.png — CI'da "ekran-suratlari" artefakti.
+ * Natija: app/build/outputs/roborazzi papkasidagi PNG fayllar — CI'da "ekran-suratlari" artefakti.
  * Ishga tushirish: ./gradlew :app:recordRoborazziDebug
  */
 @RunWith(RobolectricTestRunner::class)
