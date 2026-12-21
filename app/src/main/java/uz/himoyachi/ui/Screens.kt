@@ -43,11 +43,13 @@ import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Sms
+import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -126,7 +128,7 @@ fun HimoyachiScreen(
                 )
                 Tab.APPS -> AppsTab(state.apps, onOpen)
                 Tab.PRIVACY -> PrivacyTab(state.privacy, onOpen)
-                Tab.PROTECTION -> ProtectionTab(state, vpnOn, onStartVpn, onStopVpn, onOpen, vm::checkText)
+                Tab.PROTECTION -> ProtectionTab(state, vpnOn, onStartVpn, onStopVpn, onOpen, vm::checkText, vm::updateFeed)
             }
         }
     }
@@ -434,6 +436,7 @@ private fun ProtectionTab(
     onStopVpn: () -> Unit,
     onOpen: (Intent) -> Unit,
     onCheckText: (String) -> Unit,
+    onUpdateFeed: () -> Unit,
 ) {
     val blocked by DnsFilterVpnService.blockedCount.collectAsState()
     var input by rememberSaveable { mutableStateOf("") }
@@ -466,6 +469,7 @@ private fun ProtectionTab(
                 else OutlinedButton(onClick = { onOpen(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }) { Text("Yoqish") }
             }
         }
+        item { FeedCard(state.feed, onUpdateFeed) }
         item {
             Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.padding(16.dp)) {
@@ -530,6 +534,35 @@ private fun ProtectionCard(
         }
     }
 }
+
+@Composable
+private fun FeedCard(feed: FeedInfo, onUpdate: () -> Unit) {
+    val fresh = feed.version != null
+    ProtectionCard(
+        icon = Icons.Filled.Storage, on = fresh,
+        title = "Tahdidlar bazasi",
+        text = "${feed.domains} ta xavfli sayt · ${feed.hashes} ta zararli fayl. " +
+            (feed.version?.let { "Versiya: ${formatVersion(it)}." } ?: "Hozircha ilova ichidagi boshlang'ich baza."),
+        footer = buildString {
+            if (feed.lastCheck > 0) append("Oxirgi tekshiruv: ${formatTime(feed.lastCheck)}")
+            feed.lastResult?.let { append(" — $it") }
+            if (isEmpty()) append("Baza har 6 soatda avtomatik yangilanadi. Har bir yangilanish raqamli imzo bilan tekshiriladi.")
+        },
+    ) {
+        if (feed.updating) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+        else OutlinedButton(onClick = onUpdate) { Text("Yangilash") }
+    }
+}
+
+/** 202612210600 → "21.12.2026 06:00 (UTC)" */
+private fun formatVersion(v: Long): String {
+    val s = v.toString()
+    if (s.length != 12) return s
+    return "${s.substring(6, 8)}.${s.substring(4, 6)}.${s.substring(0, 4)} ${s.substring(8, 10)}:${s.substring(10, 12)} (UTC)"
+}
+
+private fun formatTime(ms: Long): String =
+    java.text.SimpleDateFormat("dd.MM.yyyy HH:mm", java.util.Locale.ROOT).format(java.util.Date(ms))
 
 private fun appSettings(pkg: String) =
     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$pkg"))

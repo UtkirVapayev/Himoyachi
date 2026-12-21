@@ -1,0 +1,2 @@
+# Tekshirilgan zararli APK fayllar SHA-256 xeshlari — har qatorda bittadan.
+# Masalan:  <64 belgili xesh>   # Ajina.Banker namunasi, manba, sana

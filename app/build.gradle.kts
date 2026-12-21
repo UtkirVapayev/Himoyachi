@@ -13,7 +13,12 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "0.2.0"
+
+        // Tahdidlar bazasi manzili (oxirida "/" bo'lsin) va uni imzolagan kalitning OCHIQ qismi.
+        // Maxfiy kalit faqat GitHub Secrets'da (FEED_SIGNING_KEY) saqlanadi.
+        buildConfigField("String", "FEED_URL", "\"https://raw.githubusercontent.com/UtkirVapayev/Himoyachi/feed/\"")
+        buildConfigField("String", "FEED_PUBLIC_KEY", "\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEIXS3bE9GtPxdgLfNLEhYyrecnnsIhzuGMHU8tum24yct/DM29e3wBJYIzaghll8BxKGWedBZSFCvdHSqPxv9Kg==\"")
     }
 
     buildTypes {
@@ -32,6 +37,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

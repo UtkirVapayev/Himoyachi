@@ -1,4 +1,4 @@
-# Himoyachi — Android xavfsizlik ilovasi (v0.1, MVP)
+# Himoyachi — Android xavfsizlik ilovasi (v0.2)
 
 O'zbekiston foydalanuvchilari uchun Android himoya ilovasi. Bu versiya loyiha hujjatidagi
 MVP'ning asosiy modullarini o'z ichiga oladi.
@@ -16,11 +16,28 @@ MVP'ning asosiy modullarini o'z ichiga oladi.
 | Maxfiylik maslahatchisi (qaysi ilova nimaga ruxsat olgan) | `core/PrivacyAdvisor.kt`, `app/ui/Screens.kt` | Tayyor |
 | Umumiy xavfsizlik bali va interfeys (Holat / Ilovalar / Maxfiylik / Himoya), kunduzgi va tungi rejim | `core/SecurityScore.kt`, `app/ui/` | Tayyor |
 
+## Tahdidlar bazasi va uning yangilanishi
+
+```
+data/threats/*.txt ─┐
+URLhaus (abuse.ch) ─┼─► tools/feed/build_feed.py ─► imzo (ECDSA P-256) ─► `feed` branchi ─► telefonlar (har 6 soatda)
+MalwareBazaar ──────┘        (GitHub Actions, har 6 soatda)
+```
+
+- **Mahalliy ro'yxatlar** — `data/threats/domains.txt` (fishing domenlar) va `sha256.txt` (zararli APK xeshlari).
+  Faqat tasdiqlangan yozuvlarni, manbasi va sanasi bilan qo'shing. `allowlist.txt` — hech qachon to'silmaydigan domenlar.
+- **Imzo** — telefon faqat ilova ichidagi ochiq kalitga mos imzoli bazani qabul qiladi. Server yoki tarmoq
+  buzilsa ham soxta baza o'tmaydi; eski versiyaga qaytarish ham rad etiladi.
+- **Kerakli GitHub Secrets** (Settings → Secrets and variables → Actions):
+  - `FEED_SIGNING_KEY` — maxfiy imzo kaliti (PEM). Majburiy.
+  - `ABUSECH_AUTH_KEY` — [auth.abuse.ch](https://auth.abuse.ch/) dan bepul kalit. Ixtiyoriy: bo'lmasa faqat mahalliy ro'yxatlar ishlatiladi.
+- Yangi kalit juftligi: `python tools/feed/build_feed.py --generate-key` (ochiq qismini `app/build.gradle.kts` ga yozing).
+
 ## Tuzilishi
 
 ```
 himoyachi/
-├── core/   Android'ga bog'liq bo'lmagan himoya mantiqi + 25 ta unit test
+├── core/   Android'ga bog'liq bo'lmagan himoya mantiqi + 31 ta unit test
 └── app/    Android ilova: skaner, VPN, bildirishnomalar, interfeys (Jetpack Compose)
 ```
 
@@ -45,8 +62,9 @@ Testlar: `./gradlew :core:test`
 
 ## Ma'lum cheklovlar (v0.1)
 
-- Tahdidlar bazasi (`app/src/main/assets/*.txt`) hozircha bo'sh: fishing filtri asosan evristika
-  bilan ishlaydi. Bazani UZCERT, banklar va ochiq manbalar (URLhaus, MalwareBazaar) bilan to'ldirish kerak.
+- Mahalliy ro'yxatlar hozircha bo'sh: ularni UZCERT, banklar va foydalanuvchi shikoyatlari bilan to'ldirish kerak.
+- Baza `raw.githubusercontent.com` orqali tarqatiladi — repozitoriy ochiq bo'lishi kerak. Private qilinsa,
+  bazani alohida ochiq manzilga (alohida ochiq repozitoriy yoki o'z serveringiz) ko'chirish kerak (`FEED_URL`).
 - "Shaxsiy DNS" (Private DNS) qo'lda yozilgan server bilan yoqilgan bo'lsa, veb himoya ishlamaydi.
 - Fon tekshiruvi ilova yopiq bo'lsa 15 daqiqagacha kechikishi mumkin (Android cheklovi).
 - Brendlar va firibgarlik iboralari ro'yxati boshlang'ich: real xabarlar bilan kengaytirish kerak.
@@ -55,7 +73,7 @@ Testlar: `./gradlew :core:test`
 
 ## Keyingi qadamlar (loyiha hujjatidagi yo'l xaritasi bo'yicha)
 
-1. Serverdan imzolangan baza yangilanishlari (Reputatsiya API).
+1. Domen va xesh bo'yicha onlayn so'rov (Reputatsiya API) — bazada hali yo'q yangi tahdidlar uchun.
 2. Qurilmadagi ML modeli (TensorFlow Lite) — imzosiz yangi troyanlarni aniqlash.
 3. v2 modullari: qo'ng'iroq himoyasi, Wi-Fi tekshiruvi, stalkerware, fayllar karantini, ilova firewall.
 4. Real zararli namunalar to'plamida aniqlash va xato signal darajasini o'lchash, so'ng AV-TEST'ga topshirish.
