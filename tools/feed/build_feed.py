@@ -26,6 +26,7 @@ import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -62,8 +63,38 @@ def http(url: str, data: bytes | None = None, headers: dict | None = None, timeo
         return r.read()
 
 
+def host_ok(host: str) -> bool:
+    try:
+        ipaddress.ip_address(host)
+        return False  # IP manzillarni DNS orqali to'sib bo'lmaydi
+    except ValueError:
+        return bool(host)
+
+
 def urlhaus_domains(key: str) -> set[str]:
-    """Hozir ishlayotgan (online) zararli URL'lar domenlari."""
+    """Hozir ishlayotgan (online) zararli URL'lar domenlari.
+
+    Avval to'liq eksport (recent.csv), ishlamasa — API'ning so'nggi 1000 URL'i.
+    """
+    try:
+        return urlhaus_export(key)
+    except Exception as e:
+        detail = f"HTTP {e.code}" if isinstance(e, urllib.error.HTTPError) else type(e).__name__
+        log(f"URLhaus eksporti ishlamadi ({detail}), API'ga o'tamiz")
+    resp = json.loads(http("https://urlhaus-api.abuse.ch/v1/urls/recent/limit/1000/", headers={"Auth-Key": key}))
+    if resp.get("query_status") != "ok":
+        raise RuntimeError(f"URLhaus API: {resp.get('query_status')}")
+    out = set()
+    for u in resp.get("urls", []):
+        if u.get("url_status") != "online":
+            continue
+        host = (urllib.parse.urlsplit(u.get("url", "")).hostname or "").lower()
+        if host_ok(host):
+            out.add(host)
+    return out
+
+
+def urlhaus_export(key: str) -> set[str]:
     raw = http(f"https://urlhaus-api.abuse.ch/v2/files/exports/{key}/recent.csv")
     if raw[:2] == b"PK":  # ba'zan zip ichida keladi
         import zipfile
@@ -75,12 +106,8 @@ def urlhaus_domains(key: str) -> set[str]:
         if len(row) < 4 or row[3] != "online":
             continue
         host = (urllib.parse.urlsplit(row[2]).hostname or "").lower()
-        try:
-            ipaddress.ip_address(host)
-            continue  # IP manzillarni DNS orqali to'sib bo'lmaydi
-        except ValueError:
-            pass
-        out.add(host)
+        if host_ok(host):
+            out.add(host)
     return out
 
 
@@ -112,7 +139,7 @@ def build(out: Path, key_pem: bytes, abuse_key: str | None) -> dict:
                 target |= got
                 stats[name] = len(got)
             except Exception as e:  # bitta manba ishlamasa ham baza chiqadi
-                log(f"OGOHLANTIRISH: {name} yuklanmadi: {e}")
+                log(f"OGOHLANTIRISH: {name} yuklanmadi: {type(e).__name__}: {e}")
                 stats[name] = f"xato: {type(e).__name__}"
     else:
         log("ABUSECH_AUTH_KEY yo'q: faqat mahalliy ro'yxatlar ishlatiladi")
@@ -169,7 +196,7 @@ def main():
     pem = a.key_file.read_bytes() if a.key_file else os.environ.get("FEED_SIGNING_KEY", "").encode()
     if not pem.strip():
         raise SystemExit("Imzo kaliti yo'q: FEED_SIGNING_KEY secret'ini qo'shing (README'ga qarang)")
-    stats = build(a.out, pem, os.environ.get("ABUSECH_AUTH_KEY") or None)
+    stats = build(a.out, pem, os.environ.get("ABUSECH_AUTH_KEY", "").strip() or None)
     print(json.dumps(stats, ensure_ascii=False))
 
 
