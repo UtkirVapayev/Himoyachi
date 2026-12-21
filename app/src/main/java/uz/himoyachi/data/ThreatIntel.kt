@@ -5,6 +5,7 @@ import uz.himoyachi.core.AppRiskEngine
 import uz.himoyachi.core.CallRules
 import uz.himoyachi.core.PhishingDetector
 import uz.himoyachi.core.ScamTextDetector
+import uz.himoyachi.core.StalkerwareIndex
 import uz.himoyachi.core.ThreatFeed
 
 /**
@@ -38,7 +39,10 @@ class ThreatIntel(
                 exactAllow = feed?.allowExact.orEmpty(),
             )
             return ThreatIntel(
-                riskEngine = AppRiskEngine(knownMalwareHashes = hashes),
+                riskEngine = AppRiskEngine(
+                    knownMalwareHashes = hashes,
+                    stalkerware = StalkerwareIndex(feed?.stalkerPackages.orEmpty(), feed?.stalkerCerts.orEmpty()),
+                ),
                 phishing = phishing,
                 scamText = ScamTextDetector(phishing),
                 feed = feed,

@@ -10,6 +10,8 @@ Manbalar:
   4. Phishing.Database (MIT) — faol fishing domenlari. Ular juda ko'p bo'lgani uchun
      alohida Bloom filtri faylida (phish.bloom) beriladi; uning SHA-256 xeshi
      imzolangan bazaga yoziladi. Filtr kuniga bir marta qayta quriladi (--prev).
+  5. AssoEchap Stalkerware Indicators (CC-BY 4.0) — kuzatuv dasturlarining paket nomlari,
+     imzo sertifikatlari, fayl xeshlari va boshqaruv serverlari domenlari.
 abuse.ch ma'lumotlari CC0 litsenziyasi ostida, kalit bepul: https://auth.abuse.ch/
 
 Natija (--out papkasida):
@@ -126,6 +128,39 @@ def bazaar_apk_hashes(key: str, limit: int = 1000) -> set[str]:
     return {e["sha256_hash"].lower() for e in resp.get("data", []) if e.get("sha256_hash")}
 
 
+STALKER_BASE = "https://raw.githubusercontent.com/AssoEchap/stalkerware-indicators/master/"
+PACKAGE_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$")
+CERT_RE = re.compile(r"^[0-9A-F]{40}$")
+
+
+def stalkerware(stats: dict) -> tuple[dict, dict, set, set]:
+    """(paket → nom, sertifikat → nom, xeshlar, boshqaruv domenlari)."""
+    import yaml
+    iocs = yaml.safe_load(http(STALKER_BASE + "ioc.yaml", timeout=60))
+    packages, certs, domains = {}, {}, set()
+    for e in iocs:
+        if e.get("type") != "stalkerware":
+            continue  # "watchware" — ochiq, qonuniy kuzatuv vositalari: belgilamaymiz
+        name = str(e.get("name", "?")).replace("\t", " ").strip()[:60]
+        for p in e.get("packages") or []:
+            if PACKAGE_RE.match(str(p)):
+                packages[str(p)] = name
+        for c in e.get("certificates") or []:
+            c = str(c).upper()
+            if CERT_RE.match(c):
+                certs[c] = name
+        for d in (e.get("c2") or {}).get("domains") or []:
+            domains.add(normalize(str(d)))
+    hashes_ = set()
+    rows = csv.reader(http(STALKER_BASE + "samples.csv", timeout=60).decode("utf-8", "replace").splitlines())
+    next(rows, None)
+    for row in rows:
+        if row and SHA_RE.match(row[0].lower()):
+            hashes_.add(row[0].lower())
+    stats.update(stalker_packages=len(packages), stalker_certs=len(certs), stalker_sha256=len(hashes_), stalker_c2=len(domains))
+    return packages, certs, hashes_, domains
+
+
 PHISHING_DB = "https://raw.githubusercontent.com/mitchellkrogza/Phishing.Database/master/phishing-domains-ACTIVE.txt"
 BLOOM_FP = 1e-6
 BLOOM_MAX_AGE_H = 23
@@ -222,6 +257,14 @@ def build(out: Path, key_pem: bytes, abuse_key: str | None, prev: Path | None = 
     else:
         log("ABUSECH_AUTH_KEY yo'q: faqat mahalliy ro'yxatlar ishlatiladi")
 
+    stalker_pk, stalker_cert = {}, {}
+    try:
+        stalker_pk, stalker_cert, s_hashes, s_domains = stalkerware(stats)
+        hashes_ |= s_hashes
+        domains |= s_domains
+    except Exception as e:
+        log(f"OGOHLANTIRISH: stalkerware ko'rsatkichlari yuklanmadi: {type(e).__name__}: {e}")
+
     before = len(domains)
     domains = {d for d in domains if DOMAIN_RE.match(d) and not allowed(d, allow)}
     stats["dropped_allowlisted_or_invalid"] = before - len(domains)
@@ -243,7 +286,9 @@ def build(out: Path, key_pem: bytes, abuse_key: str | None, prev: Path | None = 
         "[domains]", *sorted(domains), "[sha256]", *sorted(hashes_),
         "[allow]", *sorted(a for a in allow if DOMAIN_RE.match(a)),
         "[allow-exact]", *sorted(h for h in HOSTING if DOMAIN_RE.match(h)),
-        "[phones]", *sorted(phones), "",
+        "[phones]", *sorted(phones),
+        "[stalkerware-packages]", *(f"{k}\t{v}" for k, v in sorted(stalker_pk.items())),
+        "[stalkerware-certs]", *(f"{k}\t{v}" for k, v in sorted(stalker_cert.items())), "",
     ])
     gz = gzip.compress(text.encode(), mtime=0)
 
