@@ -116,7 +116,7 @@ private object Demo {
         privacy = PrivacyAdvisor.overview(apps.map { it.profile }),
         listenerEnabled = true,
         manualCheck = ScamTextDetector().analyze("Kartangiz bloklandi! SMSdagi kodni ayting: uzcard-bonus.top"),
-        feed = FeedInfo(version = 202612211205, domains = 387_953, hashes = 3_328, lastCheck = 1_766_300_000_000, lastResult = "Yangilandi"),
+        feed = FeedInfo(version = 202612211205, domains = 387_953, hashes = 3_328, lastCheck = 1_797_820_000_000, lastResult = "Yangilandi"),
         wifi = WifiAssessor.assess(NetworkSnapshot(onWifi = true, security = WifiSecurity.OPEN)),
         callGuard = false,
         hardening = Hardening.plan(listOf("Telegram", "Chrome"), true, true, false, true, true, 3),

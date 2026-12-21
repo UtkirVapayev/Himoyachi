@@ -40,4 +40,10 @@ class StalkerwareTest {
     @Test fun formatRoundTrips() {
         assertEquals(feed, ThreatFeedFormat.parse(ThreatFeedFormat.serialize(feed)))
     }
+
+    @Test fun headlineDoesNotTellToUninstallStalkerwareImmediately() {
+        val s = SecurityScore.summarize(emptyList(), listOf(engine.evaluate(app("com.thetruth"))))
+        assertTrue(s.headlineUz.startsWith("Kuzatuv dasturi topildi"))
+        assertEquals(OverallStatus.DANGER, s.status)
+    }
 }

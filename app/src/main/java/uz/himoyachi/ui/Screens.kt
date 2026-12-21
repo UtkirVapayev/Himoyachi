@@ -688,7 +688,7 @@ private fun HardeningCard(plan: HardeningPlan, onDo: (HardeningStep) -> Unit) {
             }
             Spacer(Modifier.height(10.dp))
             LinearProgressIndicator(
-                progress = { plan.percent / 100f }, color = color, modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+                progress = { plan.percent / 100f }, color = color, trackColor = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
             )
             AnimatedVisibility(expanded) {
                 Column(Modifier.padding(top = 8.dp)) {
@@ -772,7 +772,7 @@ private fun FeedCard(feed: FeedInfo, onUpdate: () -> Unit) {
     ProtectionCard(
         icon = Icons.Filled.Storage, on = fresh,
         title = "Tahdidlar bazasi",
-        text = "${feed.domains} ta xavfli sayt · ${feed.hashes} ta zararli fayl. " +
+        text = "${groupDigits(feed.domains)} ta xavfli sayt · ${groupDigits(feed.hashes)} ta zararli fayl. " +
             (feed.version?.let { "Versiya: ${formatVersion(it)}." } ?: "Hozircha ilova ichidagi boshlang'ich baza."),
         footer = buildString {
             if (feed.lastCheck > 0) append("Oxirgi tekshiruv: ${formatTime(feed.lastCheck)}")
@@ -784,6 +784,9 @@ private fun FeedCard(feed: FeedInfo, onUpdate: () -> Unit) {
         else OutlinedButton(onClick = onUpdate) { Text("Yangilash") }
     }
 }
+
+/** 387953 → "387 953" (o'zbek yozuvida minglar bo'sh joy bilan ajratiladi). */
+internal fun groupDigits(n: Int): String = n.toString().reversed().chunked(3).joinToString(" ").reversed()
 
 /** 202612210600 → "21.12.2026 06:00 (UTC)" */
 private fun formatVersion(v: Long): String {
