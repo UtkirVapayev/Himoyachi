@@ -54,6 +54,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -85,6 +86,9 @@ import uz.himoyachi.core.AppProfile
 import uz.himoyachi.core.AppRisk
 import uz.himoyachi.core.AppRiskEngine
 import uz.himoyachi.core.DeviceCheck
+import uz.himoyachi.core.HardeningItem
+import uz.himoyachi.core.HardeningPlan
+import uz.himoyachi.core.HardeningStep
 import uz.himoyachi.core.PrivacyGroup
 import uz.himoyachi.core.RiskLevel
 import uz.himoyachi.core.WifiVerdict
@@ -218,6 +222,10 @@ private fun StatusHeader(state: UiState, vpnOn: Boolean, onScan: () -> Unit, onG
             StatusChip("Veb himoya", vpnOn) { onGoTo(Tab.PROTECTION) }
             StatusChip("Xabarlar", state.listenerEnabled) { onGoTo(Tab.PROTECTION) }
         }
+        state.hardening?.let { p ->
+            Spacer(Modifier.height(8.dp))
+            StatusChip("Maksimal himoya: ${p.percent}%", p.percent >= 100, showState = false) { onGoTo(Tab.PROTECTION) }
+        }
         Spacer(Modifier.height(16.dp))
         Button(
             onClick = onScan, enabled = !state.scanning,
@@ -227,7 +235,7 @@ private fun StatusHeader(state: UiState, vpnOn: Boolean, onScan: () -> Unit, onG
 }
 
 @Composable
-private fun StatusChip(label: String, on: Boolean, onClick: () -> Unit) {
+private fun StatusChip(label: String, on: Boolean, showState: Boolean = true, onClick: () -> Unit) {
     Row(
         Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.12f)).clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp),
@@ -235,7 +243,7 @@ private fun StatusChip(label: String, on: Boolean, onClick: () -> Unit) {
     ) {
         Box(Modifier.size(8.dp).clip(RoundedCornerShape(50)).background(if (on) Brand.Teal else Color.White.copy(alpha = 0.4f)))
         Spacer(Modifier.width(8.dp))
-        Text("$label: ${if (on) "yoqilgan" else "o'chiq"}", color = Color.White, style = MaterialTheme.typography.labelLarge)
+        Text(if (showState) "$label: ${if (on) "yoqilgan" else "o'chiq"}" else label, color = Color.White, style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -485,6 +493,27 @@ private fun ProtectionTab(
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        state.hardening?.let { plan ->
+            item {
+                HardeningCard(plan) { step ->
+                    when (step) {
+                        HardeningStep.UNKNOWN_SOURCES -> onOpen(
+                            state.unknownSourceApps.singleOrNull()
+                                ?.let { Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${it.packageName}")) }
+                                ?: Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES),
+                        )
+                        HardeningStep.WEB_PROTECTION -> onStartVpn()
+                        HardeningStep.MESSAGE_PROTECTION -> onOpen(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                        HardeningStep.CALL_PROTECTION -> onEnableCallGuard()
+                        HardeningStep.SCREEN_LOCK -> onOpen(Intent(Settings.ACTION_SECURITY_SETTINGS))
+                        HardeningStep.NOTIFICATIONS -> onOpen(
+                            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, "uz.himoyachi"),
+                        )
+                        HardeningStep.FRESH_DATABASE -> onUpdateFeed()
+                    }
+                }
+            }
+        }
         item {
             ProtectionCard(
                 icon = Icons.Filled.Language, on = vpnOn,
@@ -601,6 +630,72 @@ private fun ProtectionCard(
                 Spacer(Modifier.height(6.dp))
                 Text(footer, style = MaterialTheme.typography.bodySmall, color = if (on) Brand.Safe else MaterialTheme.colorScheme.onSurfaceVariant)
             }
+        }
+    }
+}
+
+@Composable
+private fun HardeningCard(plan: HardeningPlan, onDo: (HardeningStep) -> Unit) {
+    var expanded by rememberSaveable { mutableStateOf(plan.percent < 100) }
+    val color = when {
+        plan.percent >= 100 -> Brand.Safe
+        plan.percent >= 60 -> Brand.Warning
+        else -> Brand.Danger
+    }
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+        Column(Modifier.padding(16.dp)) {
+            Row(Modifier.fillMaxWidth().clickable { expanded = !expanded }, verticalAlignment = Alignment.CenterVertically) {
+                IconBadge(Icons.Filled.Shield, color, 40.dp)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Maksimal himoya", fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "${plan.doneCount} / ${plan.totalCount} qadam bajarildi",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Text("${plan.percent}%", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = color)
+            }
+            Spacer(Modifier.height(10.dp))
+            LinearProgressIndicator(
+                progress = { plan.percent / 100f }, color = color, modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+            )
+            AnimatedVisibility(expanded) {
+                Column(Modifier.padding(top = 8.dp)) {
+                    plan.ordered.forEach { HardeningRow(it, onDo) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HardeningRow(item: HardeningItem, onDo: (HardeningStep) -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.Top) {
+        Icon(
+            if (item.done) Icons.Filled.CheckCircle else Icons.Filled.Warning, null,
+            tint = when {
+                item.unavailable -> MaterialTheme.colorScheme.outlineVariant
+                item.done -> Brand.Safe
+                else -> Brand.Warning
+            },
+            modifier = Modifier.size(22.dp),
+        )
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                item.step.titleUz, fontWeight = if (item.done) FontWeight.Normal else FontWeight.SemiBold,
+                color = if (item.unavailable) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+            )
+            if (item.unavailable) {
+                Text("Bu telefonda mavjud emas", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else if (!item.done) {
+                Text(item.step.whyUz, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                item.detailUz?.let { Text(it, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold) }
+            }
+        }
+        if (!item.done && !item.unavailable) {
+            TextButton(onClick = { onDo(item.step) }) { Text("Bajarish") }
         }
     }
 }
