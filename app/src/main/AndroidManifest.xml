@@ -32,6 +32,26 @@
             </intent-filter>
         </activity>
 
+        <!-- APK faylni o'rnatishdan oldin tekshirish: "Ochish" yoki "Ulashish" → Himoyachi -->
+        <activity
+            android:name=".ui.ApkCheckActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="Himoyachi: tekshirish"
+            android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/vnd.android.package-archive" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/vnd.android.package-archive" />
+            </intent-filter>
+        </activity>
+
         <!-- Fishing saytlarini DNS darajasida to'suvchi lokal VPN -->
         <service
             android:name=".vpn.DnsFilterVpnService"

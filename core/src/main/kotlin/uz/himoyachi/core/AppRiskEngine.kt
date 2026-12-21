@@ -27,6 +27,11 @@ data class AppProfile(
     val notificationAccessGranted: Boolean = false,
     /** Qurilma administratori sifatida faollashtirilganmi. */
     val deviceAdminActive: Boolean = false,
+    /**
+     * Shu paket nomi bilan telefonda boshqa imzoli ilova o'rnatilgan bo'lsa — uning nomi.
+     * Ya'ni bu fayl o'rnatilgan haqiqiy ilovaning soxta nusxasi.
+     */
+    val impersonates: String? = null,
 )
 
 enum class RiskLevel(val labelUz: String) {
@@ -146,6 +151,22 @@ class AppRiskEngine(
             "Eski Android versiyasi uchun yozilgan: zamonaviy cheklovlarni chetlab o'tadi.",
         )
 
+        app.impersonates?.let { original ->
+            out += Finding(
+                "IMPERSONATION", 70,
+                "Telefoningizdagi «$original» ilovasining SOXTA nusxasi: nomi bir xil, lekin boshqa kishi imzolagan.",
+            )
+        }
+        if (sideloaded) {
+            val label = app.label.lowercase()
+            FAMOUS_NAMES.firstOrNull { label.contains(it) }?.let { name ->
+                out += Finding(
+                    "FAMOUS_NAME", 20,
+                    "Mashhur ilova nomini (\"$name\") ishlatadi, lekin rasmiy do'kondan emas — firibgarlar shunday niqoblanadi.",
+                )
+            }
+        }
+
         // Belgilar birikmasi alohida belgilardan ko'ra kuchliroq dalil.
         if (app.hasAccessibilityService && (readsSms || overlay) && sideloaded) out += Finding(
             "BANKER_PATTERN", 25,
@@ -165,6 +186,14 @@ class AppRiskEngine(
     }
 
     companion object {
+        /** Firibgarlar ko'p taqlid qiladigan ilova va xizmat nomlari (kichik harflarda). */
+        val FAMOUS_NAMES = listOf(
+            "uzcard", "humo", "payme", "click", "paynet", "uzum", "kapitalbank", "ipoteka", "agrobank",
+            "xalq bank", "hamkorbank", "anorbank", "asakabank", "tbc", "nbu", "soliq", "my.gov", "mygov",
+            "oneid", "telegram", "whatsapp", "instagram", "google", "play market", "chrome", "youtube",
+            "antivirus", "security", "xavfsizlik", "obnovlenie", "обновлени", "yangilanish", "update",
+        )
+
         val DEFAULT_TRUSTED_INSTALLERS = setOf(
             "com.android.vending",            // Google Play
             "com.sec.android.app.samsungapps", // Galaxy Store

@@ -47,6 +47,27 @@ class AppRiskEngineTest {
         assertTrue(on.level >= RiskLevel.HIGH)
     }
 
+    @Test fun fakeCopyOfInstalledAppIsCritical() {
+        val fake = AppProfile("uz.bank.app", "Bank", null, emptySet(), false, false, false, true, false, 34, impersonates = "Mening bankim")
+        val r = engine.evaluate(fake)
+        assertTrue(r.findings.any { it.code == "IMPERSONATION" })
+        assertEquals(RiskLevel.CRITICAL, r.level)
+    }
+
+    @Test fun famousNameOnlyMattersWhenSideloaded() {
+        val sideloaded = AppProfile("x.y", "Payme Bonus", null, emptySet(), false, false, false, true, false, 34)
+        assertTrue(engine.evaluate(sideloaded).findings.any { it.code == "FAMOUS_NAME" })
+        val fromPlay = sideloaded.copy(installerPackage = "com.android.vending")
+        assertTrue(engine.evaluate(fromPlay).findings.none { it.code == "FAMOUS_NAME" })
+    }
+
+    @Test fun telegramApkLureWithSmsAndFakeNameIsHighRisk() {
+        // Telegram orqali keladigan odatiy tuzoq: "Soliq.apk", SMS o'qiydi, rasmiy do'kondan emas
+        val apk = AppProfile("com.soliq.check", "Soliq", null, setOf(Permissions.READ_SMS, Permissions.RECEIVE_SMS),
+            false, false, false, true, false, 34)
+        assertTrue(engine.evaluate(apk).level >= RiskLevel.HIGH)
+    }
+
     @Test fun hiddenSpywareIsFlagged() {
         val r = engine.evaluate(
             app(setOf(Permissions.RECORD_AUDIO, Permissions.ACCESS_FINE_LOCATION, Permissions.READ_SMS, Permissions.READ_CONTACTS),
