@@ -2,6 +2,10 @@ name: AI modelini o'qitish
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "tools/ml/**"
+      - ".github/workflows/train-model.yml"
 
 permissions:
   contents: write
