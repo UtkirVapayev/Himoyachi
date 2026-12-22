@@ -255,7 +255,7 @@ private fun StatusHeader(state: UiState, vpnOn: Boolean, onScan: () -> Unit, onG
             Image(painterResource(R.drawable.ic_logo), null, Modifier.size(32.dp))
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                GlitchText("HIMOYACHI", style = MaterialTheme.typography.titleLarge.let { if (wide) it else it.copy(fontSize = 17.sp, letterSpacing = 1.sp) })
+                GlitchText("HIMOYACHI", style = MaterialTheme.typography.titleLarge.let { if (wide) it else it.copy(fontSize = 15.sp, letterSpacing = 0.5.sp) })
                 HudStatusDot(on = vpnOn || state.listenerEnabled)
             }
             ScriptToggle()
