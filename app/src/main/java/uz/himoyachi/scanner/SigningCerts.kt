@@ -23,7 +23,7 @@ object SigningCerts {
         return sigs.orEmpty().toList()
     }
 
-    /** "SHA-1" yoki "SHA-256" izlari, katta harflarda (stalkerware ko'rsatkichlari shu formatda). */
+    /** "SHA-1" yoki "SHA-256" izlari, katta harflarda (stalkerware koʻrsatkichlari shu formatda). */
     fun digests(info: PackageInfo, algorithm: String): Set<String> = of(info).map { sig ->
         MessageDigest.getInstance(algorithm).digest(sig.toByteArray()).joinToString("") { "%02X".format(it) }
     }.toSet()

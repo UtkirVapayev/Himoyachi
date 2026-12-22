@@ -79,3 +79,14 @@ class LegitBankMessagesTest {
         ).forEach { assertEquals(it, TextVerdict.CLEAN, t.analyze(it).verdict) }
     }
 }
+
+class UzbekApostropheTest {
+    /** Xabar oddiy apostrof, oʻkina (ʻ) yoki tutuq (’) bilan yozilgan bo'lsa ham natija bir xil. */
+    @Test fun allApostropheVariantsAreDetectedTheSame() {
+        val t = ScamTextDetector()
+        val variants = listOf("o'tkazing", "o\u02bbtkazing", "o\u2018tkazing", "o\u2019tkazing")
+            .map { t.analyze("Pulni kartaga $it, yutuq!") }
+        assertTrue(variants.all { it.verdict == variants.first().verdict && it.score == variants.first().score })
+        assertTrue(variants.first().verdict != TextVerdict.CLEAN)
+    }
+}

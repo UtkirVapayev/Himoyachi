@@ -45,7 +45,7 @@ class DeviceAuditor(private val context: Context) {
         val km = context.getSystemService(KeyguardManager::class.java)
         return DeviceCheck(
             "screen_lock", "Ekran qulfi", km?.isDeviceSecure == true, 20,
-            "PIN-kod, parol yoki barmoq izi bilan qulf o'rnating: telefon yo'qolsa ma'lumotlaringizni himoya qiladi.",
+            "PIN-kod, parol yoki barmoq izi bilan qulf oʻrnating: telefon yoʻqolsa ma’lumotlaringizni himoya qiladi.",
         )
     }
 
@@ -55,28 +55,28 @@ class DeviceAuditor(private val context: Context) {
         }.getOrDefault(Long.MAX_VALUE)
         return DeviceCheck(
             "security_patch", "Xavfsizlik yangilanishi (${Build.VERSION.SECURITY_PATCH})", age <= 90, 20,
-            "Oxirgi yangilanish 90 kundan eski. Sozlamalar → Tizim → Yangilanishlar bo'limini tekshiring.",
+            "Oxirgi yangilanish 90 kundan eski. Sozlamalar → Tizim → Yangilanishlar boʻlimini tekshiring.",
         )
     }
 
     private fun osVersion(): DeviceCheck = DeviceCheck(
         "os_version", "Android ${Build.VERSION.RELEASE}", Build.VERSION.SDK_INT >= 30, 10,
-        "Android 11 dan eski versiyalar zamonaviy himoya funksiyalariga ega emas. Iloji bo'lsa yangilang.",
+        "Android 11 dan eski versiyalar zamonaviy himoya funksiyalariga ega emas. Iloji boʻlsa yangilang.",
     )
 
     private fun developerOptions(): DeviceCheck {
         val on = Settings.Global.getInt(context.contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1
         return DeviceCheck(
-            "developer_options", "Dasturchi rejimi o'chirilgan", !on, 5,
-            "Dasturchi rejimi kerak bo'lmasa, uni o'chiring.",
+            "developer_options", "Dasturchi rejimi oʻchirilgan", !on, 5,
+            "Dasturchi rejimi kerak boʻlmasa, uni oʻchiring.",
         )
     }
 
     private fun usbDebugging(): DeviceCheck {
         val on = Settings.Global.getInt(context.contentResolver, Settings.Global.ADB_ENABLED, 0) == 1
         return DeviceCheck(
-            "usb_debugging", "USB orqali tuzatish o'chirilgan", !on, 15,
-            "USB debugging yoqilgan: kompyuterga ulanganda telefonni boshqarish mumkin. O'chiring.",
+            "usb_debugging", "USB orqali tuzatish oʻchirilgan", !on, 15,
+            "USB debugging yoqilgan: kompyuterga ulanganda telefonni boshqarish mumkin. Oʻchiring.",
         )
     }
 
@@ -87,17 +87,17 @@ class DeviceAuditor(private val context: Context) {
         )
         val rooted = suPaths.any { File(it).exists() } || Build.TAGS?.contains("test-keys") == true
         return DeviceCheck(
-            "root", "Tizim buzilmagan (root yo'q)", !rooted, 25,
-            "Telefonda root belgilari bor: zararli dasturlar tizimni to'liq boshqarishi mumkin. Bank ilovalari ham ishlamasligi mumkin.",
+            "root", "Tizim buzilmagan (root yoʻq)", !rooted, 25,
+            "Telefonda root belgilari bor: zararli dasturlar tizimni toʻliq boshqarishi mumkin. Bank ilovalari ham ishlamasligi mumkin.",
         )
     }
 
-    /** Faqat Wi-Fi'ga ulanganda ko'rsatiladi. */
+    /** Faqat Wi-Fi’ga ulanganda koʻrsatiladi. */
     private fun wifi(): DeviceCheck? {
         val a = WifiMonitor.state.value
         if (a.verdict == WifiVerdict.NOT_WIFI) return null
         return DeviceCheck(
-            "wifi", "Wi-Fi tarmog'i: ${a.verdict.labelUz.lowercase()}", a.verdict != WifiVerdict.UNSAFE, 10,
+            "wifi", "Wi-Fi tarmogʻi: ${a.verdict.labelUz.lowercase()}", a.verdict != WifiVerdict.UNSAFE, 10,
             (a.reasonsUz.firstOrNull()?.let { "$it " } ?: "") + a.adviceUz,
         )
     }
@@ -107,7 +107,7 @@ class DeviceAuditor(private val context: Context) {
         val strict = WifiMonitor.isStrictPrivateDns(cm?.getLinkProperties(cm.activeNetwork))
         return DeviceCheck(
             "private_dns", "Shaxsiy DNS veb himoyaga xalaqit bermaydi", !strict, 5,
-            "\"Shaxsiy DNS\" qo'lda yozilgan server bilan yoqilgan: Himoyachi fishing saytlarni to'sa olmaydi. " +
+            "\"Shaxsiy DNS\" qoʻlda yozilgan server bilan yoqilgan: Himoyachi fishing saytlarni toʻsa olmaydi. " +
                 "Sozlamalar → Tarmoq → Shaxsiy DNS → \"Avtomatik\" ni tanlang.",
         )
     }
@@ -119,7 +119,7 @@ class DeviceAuditor(private val context: Context) {
             status == DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE_PER_USER
         return DeviceCheck(
             "encryption", "Xotira shifrlangan", encrypted, 10,
-            "Xotira shifrlanmagan. Ekran qulfini o'rnating — zamonaviy telefonlarda shifrlash shu bilan yoqiladi.",
+            "Xotira shifrlanmagan. Ekran qulfini oʻrnating — zamonaviy telefonlarda shifrlash shu bilan yoqiladi.",
         )
     }
 }

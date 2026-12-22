@@ -8,10 +8,10 @@ import uz.himoyachi.core.CallAction
 import uz.himoyachi.intel
 
 /**
- * Notanish raqamlardan kelgan qo'ng'iroqlarni tekshiradi.
+ * Notanish raqamlardan kelgan qoʻngʻiroqlarni tekshiradi.
  *
- * Android bu xizmatga saqlangan kontaktlardan kelgan qo'ng'iroqlarni umuman bermaydi:
- * Himoyachi telefon kitobingizni ko'rmaydi. Raqamlar saqlanmaydi va hech qayerga yuborilmaydi.
+ * Android bu xizmatga saqlangan kontaktlardan kelgan qoʻngʻiroqlarni umuman bermaydi:
+ * Himoyachi telefon kitobingizni koʻrmaydi. Raqamlar saqlanmaydi va hech qayerga yuborilmaydi.
  */
 class CallGuardService : CallScreeningService() {
 

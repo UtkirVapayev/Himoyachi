@@ -32,8 +32,8 @@ import java.util.concurrent.TimeUnit
  * Tahdidlar bazasini serverdan yangilaydi.
  *
  * Tartib: yuklab olish → imzoni tekshirish → versiya yangiroqmi → saqlash →
- * dvigatellarni qayta yuklash → yangi xeshlar bilan o'rnatilgan ilovalarni qayta tekshirish.
- * Imzo noto'g'ri bo'lsa baza butunlay rad etiladi va eski baza ishlashda davom etadi.
+ * dvigatellarni qayta yuklash → yangi xeshlar bilan oʻrnatilgan ilovalarni qayta tekshirish.
+ * Imzo notoʻgʻri boʻlsa baza butunlay rad etiladi va eski baza ishlashda davom etadi.
  */
 class FeedUpdateWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
 
@@ -67,8 +67,8 @@ class FeedUpdateWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker
                 rescanForNewHashes(ctx, r.feed.sha256 - oldHashes)
                 "Yangilandi"
             }
-            is FeedResult.NotNewer -> "Baza eng so'nggi versiyada"
-            FeedResult.BadSignature -> "Imzo noto'g'ri — yangilanish rad etildi"
+            is FeedResult.NotNewer -> "Baza eng soʻnggi versiyada"
+            FeedResult.BadSignature -> "Imzo notoʻgʻri — yangilanish rad etildi"
             is FeedResult.Malformed -> "Baza fayli buzilgan — rad etildi"
         }
         prefs.edit().putString(KEY_LAST_RESULT, message).apply()
@@ -77,7 +77,7 @@ class FeedUpdateWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker
 
     private sealed class BloomFetch {
         data object NotNeeded : BloomFetch()
-        /** Mobil internet: katta faylni Wi-Fi'gacha kutamiz, eski filtr ishlayveradi. */
+        /** Mobil internet: katta faylni Wi-Fi’gacha kutamiz, eski filtr ishlayveradi. */
         data object Deferred : BloomFetch()
         data object Corrupt : BloomFetch()
         class Got(val bytes: ByteArray) : BloomFetch()
@@ -88,14 +88,14 @@ class FeedUpdateWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker
         val metered = ctx.getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered ?: true
         if (metered && store.hasBloom()) return BloomFetch.Deferred
         val bytes = download(BuildConfig.FEED_URL + "phish.bloom", MAX_BYTES)
-        // Fayl imzolangan bazadagi xeshga mos bo'lishi va to'g'ri o'qilishi shart.
+        // Fayl imzolangan bazadagi xeshga mos boʻlishi va toʻgʻri oʻqilishi shart.
         if (FeedStore.sha256(bytes) != expectedSha || runCatching { DomainBloom.parse(bytes) }.isFailure) {
             return BloomFetch.Corrupt
         }
         return BloomFetch.Got(bytes)
     }
 
-    /** Yangi qo'shilgan xeshlar o'rnatilgan ilovalarga mos kelsa — ogohlantirish. */
+    /** Yangi qoʻshilgan xeshlar oʻrnatilgan ilovalarga mos kelsa — ogohlantirish. */
     private fun rescanForNewHashes(ctx: Context, newHashes: Set<String>) {
         if (newHashes.isEmpty()) return
         AppInventory(ctx, ctx.intel.riskEngine).scanAll()

@@ -1,11 +1,11 @@
 package uz.himoyachi.core
 
 /**
- * Ulangan tarmoqning xavfsizligini baholaydi. Android'ga bog'liq emas:
+ * Ulangan tarmoqning xavfsizligini baholaydi. Android’ga bogʻliq emas:
  * ilova tarmoq holatini [NetworkSnapshot] ga aylantirib beradi.
  */
 enum class WifiSecurity {
-    /** Parolsiz: trafikni yonidagi har kim ko'ra oladi. */
+    /** Parolsiz: trafikni yonidagi har kim koʻra oladi. */
     OPEN,
     /** Parolsiz, lekin shifrlangan (Enhanced Open / OWE). */
     OWE,
@@ -14,7 +14,7 @@ enum class WifiSecurity {
     WPA_PERSONAL,
     WPA3_PERSONAL,
     ENTERPRISE,
-    /** Android versiyasi yoki ruxsatlar sabab aniqlab bo'lmadi. */
+    /** Android versiyasi yoki ruxsatlar sabab aniqlab boʻlmadi. */
     UNKNOWN,
 }
 
@@ -23,15 +23,15 @@ data class NetworkSnapshot(
     val security: WifiSecurity = WifiSecurity.UNKNOWN,
     /** Mehmonxona/kafe kabi "kirish sahifasi" talab qiladigan tarmoq. */
     val captivePortal: Boolean = false,
-    /** "Shaxsiy DNS" qo'lda yozilgan server bilan (qat'iy rejim) yoqilgan. */
+    /** "Shaxsiy DNS" qoʻlda yozilgan server bilan (qat’iy rejim) yoqilgan. */
     val strictPrivateDns: Boolean = false,
     val webProtectionOn: Boolean = false,
 )
 
 enum class WifiVerdict(val labelUz: String) {
-    NOT_WIFI("Wi-Fi'ga ulanmagan"),
+    NOT_WIFI("Wi-Fi’ga ulanmagan"),
     SAFE("Xavfsiz tarmoq"),
-    CAUTION("Ehtiyot bo'ling"),
+    CAUTION("Ehtiyot boʻling"),
     UNSAFE("Xavfli tarmoq"),
 }
 
@@ -53,7 +53,7 @@ object WifiAssessor {
 
         when (n.security) {
             WifiSecurity.OPEN -> {
-                reasons += "Tarmoq parolsiz va shifrlanmagan: yaqindagi har kim nima qilayotganingizni ko'rishi mumkin."
+                reasons += "Tarmoq parolsiz va shifrlanmagan: yaqindagi har kim nima qilayotganingizni koʻrishi mumkin."
                 raise(WifiVerdict.UNSAFE)
             }
             WifiSecurity.WEP -> {
@@ -61,26 +61,26 @@ object WifiAssessor {
                 raise(WifiVerdict.UNSAFE)
             }
             WifiSecurity.OWE -> {
-                reasons += "Parolsiz tarmoq, lekin trafik shifrlangan. Tarmoq egasini bilmasangiz, ehtiyot bo'ling."
+                reasons += "Parolsiz tarmoq, lekin trafik shifrlangan. Tarmoq egasini bilmasangiz, ehtiyot boʻling."
                 raise(WifiVerdict.CAUTION)
             }
             WifiSecurity.UNKNOWN, WifiSecurity.WPA_PERSONAL, WifiSecurity.WPA3_PERSONAL, WifiSecurity.ENTERPRISE -> Unit
         }
         if (n.captivePortal) {
-            reasons += "Tarmoq kirish sahifasini talab qiladi (kafe, mehmonxona). Bu sahifaga karta ma'lumotlarini kiritmang."
+            reasons += "Tarmoq kirish sahifasini talab qiladi (kafe, mehmonxona). Bu sahifaga karta ma’lumotlarini kiritmang."
             raise(WifiVerdict.CAUTION)
         }
         if (n.strictPrivateDns && n.webProtectionOn) {
-            reasons += "\"Shaxsiy DNS\" qo'lda yozilgan server bilan yoqilgan: veb himoya saytlarni tekshira olmaydi."
+            reasons += "\"Shaxsiy DNS\" qoʻlda yozilgan server bilan yoqilgan: veb himoya saytlarni tekshira olmaydi."
             raise(WifiVerdict.CAUTION)
         }
 
         val advice = when {
             verdict == WifiVerdict.UNSAFE && !n.webProtectionOn ->
-                "Bu tarmoqda bank va to'lov ilovalarini ochmang. Veb himoyani yoqing yoki mobil internetdan foydalaning."
+                "Bu tarmoqda bank va toʻlov ilovalarini ochmang. Veb himoyani yoqing yoki mobil internetdan foydalaning."
             verdict == WifiVerdict.UNSAFE ->
-                "Veb himoya yoqilgan, lekin bank va to'lov ilovalarini mobil internetda ochgan ma'qul."
-            verdict == WifiVerdict.CAUTION -> "Shaxsiy ma'lumot va parollarni kiritishda ehtiyot bo'ling."
+                "Veb himoya yoqilgan, lekin bank va toʻlov ilovalarini mobil internetda ochgan ma’qul."
+            verdict == WifiVerdict.CAUTION -> "Shaxsiy ma’lumot va parollarni kiritishda ehtiyot boʻling."
             else -> "Tarmoq parol bilan himoyalangan."
         }
         return WifiAssessment(verdict, reasons, advice, shouldAlert = verdict == WifiVerdict.UNSAFE)

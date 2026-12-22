@@ -1,25 +1,25 @@
 package uz.himoyachi.core
 
 /**
- * "Maksimal himoya" — telefonni to'liq himoyalash uchun qadamlar ro'yxati.
- * Har bir qadam bitta aniq harakat; bajarilmaganlari muhimligi bo'yicha birinchi ko'rsatiladi.
+ * "Maksimal himoya" — telefonni toʻliq himoyalash uchun qadamlar roʻyxati.
+ * Har bir qadam bitta aniq harakat; bajarilmaganlari muhimligi boʻyicha birinchi koʻrsatiladi.
  */
 enum class HardeningStep(val titleUz: String, val whyUz: String, val weight: Int) {
     UNKNOWN_SOURCES(
-        "Noma'lum manbalardan o'rnatishni yopish",
-        "Telegram yoki brauzerga ilova o'rnatish ruxsati berilgan bo'lsa, zararli APK ikki bosishda o'rnatiladi.",
+        "Noma’lum manbalardan oʻrnatishni yopish",
+        "Telegram yoki brauzerga ilova oʻrnatish ruxsati berilgan boʻlsa, zararli APK ikki bosishda oʻrnatiladi.",
         25,
     ),
-    WEB_PROTECTION("Veb himoyani yoqish", "Fishing va soxta bank saytlarini barcha ilovalarda to'sadi.", 20),
-    MESSAGE_PROTECTION("Xabarlar himoyasini yoqish", "SMS va Telegram'dagi firibgar xabarlarni aniqlaydi.", 15),
-    CALL_PROTECTION("Qo'ng'iroq himoyasini yoqish", "\"Bank xodimi\" qo'ng'iroqlari va undan keyingi SMS koddan ogohlantiradi.", 15),
-    SCREEN_LOCK("Ekran qulfini o'rnatish", "Telefon yo'qolsa, ma'lumotlaringizni himoya qiladi.", 10),
+    WEB_PROTECTION("Veb himoyani yoqish", "Fishing va soxta bank saytlarini barcha ilovalarda toʻsadi.", 20),
+    MESSAGE_PROTECTION("Xabarlar himoyasini yoqish", "SMS va Telegram’dagi firibgar xabarlarni aniqlaydi.", 15),
+    CALL_PROTECTION("Qoʻngʻiroq himoyasini yoqish", "\"Bank xodimi\" qoʻngʻiroqlari va undan keyingi SMS koddan ogohlantiradi.", 15),
+    SCREEN_LOCK("Ekran qulfini oʻrnatish", "Telefon yoʻqolsa, ma’lumotlaringizni himoya qiladi.", 10),
     NOTIFICATIONS("Bildirishnomalarga ruxsat berish", "Ruxsatsiz Himoyachi xavf haqida ogohlantira olmaydi.", 10),
     FRESH_DATABASE("Tahdidlar bazasini yangilash", "Eski baza yangi zararli dasturlarni tanimaydi.", 5),
     ;
 
     companion object {
-        /** Baza shu soatdan eski bo'lsa, "yangilash" qadami bajarilmagan hisoblanadi. */
+        /** Baza shu soatdan eski boʻlsa, "yangilash" qadami bajarilmagan hisoblanadi. */
         const val FRESH_HOURS = 48
     }
 }
@@ -27,16 +27,16 @@ enum class HardeningStep(val titleUz: String, val whyUz: String, val weight: Int
 data class HardeningItem(
     val step: HardeningStep,
     val done: Boolean,
-    /** Bu telefonda qadamni bajarib bo'lmaydi (masalan, Android versiyasi eski). */
+    /** Bu telefonda qadamni bajarib boʻlmaydi (masalan, Android versiyasi eski). */
     val unavailable: Boolean = false,
-    /** Qo'shimcha tafsilot: masalan, ruxsat berilgan ilovalar nomlari. */
+    /** Qoʻshimcha tafsilot: masalan, ruxsat berilgan ilovalar nomlari. */
     val detailUz: String? = null,
 )
 
 data class HardeningPlan(val items: List<HardeningItem>) {
     private val applicable get() = items.filterNot { it.unavailable }
 
-    /** 0–100: bajarilgan qadamlar og'irligi ulushi. */
+    /** 0–100: bajarilgan qadamlar ogʻirligi ulushi. */
     val percent: Int
         get() {
             val total = applicable.sumOf { it.step.weight }

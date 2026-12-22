@@ -64,7 +64,7 @@ private data class OnboardingPage(
 
 /**
  * Birinchi ishga tushirish: Himoyachi nima qiladi, maxfiylik kafolati va har bir himoyani
- * bittadan yoqish. Har bir qadamni o'tkazib yuborish mumkin — keyin "Maksimal himoya"dan yoqiladi.
+ * bittadan yoqish. Har bir qadamni oʻtkazib yuborish mumkin — keyin "Maksimal himoya"dan yoqiladi.
  */
 @Composable
 fun OnboardingScreen(
@@ -79,9 +79,9 @@ fun OnboardingScreen(
     val pages = buildList {
         add(
             OnboardingPage(
-                null, "Himoyachi'ga xush kelibsiz",
-                "Telefoningizni zararli ilovalar, fishing saytlar, firibgar xabar va qo'ng'iroqlardan himoya qilamiz.\n\n" +
-                    "Hamma tekshiruv telefoningizning o'zida bajariladi. Xabarlaringiz, kontaktlaringiz va internet " +
+                null, "Himoyachi’ga xush kelibsiz",
+                "Telefoningizni zararli ilovalar, fishing saytlar, firibgar xabar va qoʻngʻiroqlardan himoya qilamiz.\n\n" +
+                    "Hamma tekshiruv telefoningizning oʻzida bajariladi. Xabarlaringiz, kontaktlaringiz va internet " +
                     "trafigingiz hech qayerga yuborilmaydi.",
                 null, false, {},
             ),
@@ -89,15 +89,15 @@ fun OnboardingScreen(
         add(
             OnboardingPage(
                 Icons.Filled.Notifications, "Ogohlantirishlar",
-                "Xavf paydo bo'lganda darhol xabar beramiz: zararli ilova, xavfli Wi-Fi yoki firibgar qo'ng'iroq.",
+                "Xavf paydo boʻlganda darhol xabar beramiz: zararli ilova, xavfli Wi-Fi yoki firibgar qoʻngʻiroq.",
                 "Ruxsat berish", state.notificationsAllowed, onNotifications,
             ),
         )
         add(
             OnboardingPage(
                 Icons.Filled.Language, "Veb himoya",
-                "Fishing va soxta bank saytlarini barcha ilovalarda — Telegram, brauzer, Instagram — to'sib qo'yamiz.\n\n" +
-                    "Android \"VPN ulanish\" ruxsatini so'raydi. Bu faqat sayt nomlarini telefonda tekshirish uchun: " +
+                "Fishing va soxta bank saytlarini barcha ilovalarda — Telegram, brauzer, Instagram — toʻsib qoʻyamiz.\n\n" +
+                    "Android \"VPN ulanish\" ruxsatini soʻraydi. Bu faqat sayt nomlarini telefonda tekshirish uchun: " +
                     "trafigingiz hech qanday serverga yuborilmaydi.",
                 "Yoqish", vpnOn, onStartVpn,
             ),
@@ -105,17 +105,17 @@ fun OnboardingScreen(
         add(
             OnboardingPage(
                 Icons.Filled.Forum, "Xabarlar himoyasi",
-                "SMS, Telegram va WhatsApp'dagi firibgar xabarlarni aniqlaymiz: \"kodni ayting\", soxta yutuqlar, xavfli havolalar.\n\n" +
-                    "Sozlamalarda \"Himoyachi: xabarlar himoyasi\"ni yoqing. Matn faqat telefoningizda o'qiladi.",
+                "SMS, Telegram va WhatsApp’dagi firibgar xabarlarni aniqlaymiz: \"kodni ayting\", soxta yutuqlar, xavfli havolalar.\n\n" +
+                    "Sozlamalarda \"Himoyachi: xabarlar himoyasi\"ni yoqing. Matn faqat telefoningizda oʻqiladi.",
                 "Sozlamalarni ochish", state.listenerEnabled, onMessages,
             ),
         )
         if (state.callGuard != null) {
             add(
                 OnboardingPage(
-                    Icons.Filled.Call, "Qo'ng'iroq himoyasi",
-                    "Yashirin, chet el va soxta raqamlardan qo'ng'iroqda ogohlantiramiz. Qo'ng'iroqdan keyin SMS kod kelsa — " +
-                        "\"Kodni hech kimga aytmang\" deb eslatamiz.\n\nKontaktlaringizdagi qo'ng'iroqlar tekshirilmaydi.",
+                    Icons.Filled.Call, "Qoʻngʻiroq himoyasi",
+                    "Yashirin, chet el va soxta raqamlardan qoʻngʻiroqda ogohlantiramiz. Qoʻngʻiroqdan keyin SMS kod kelsa — " +
+                        "\"Kodni hech kimga aytmang\" deb eslatamiz.\n\nKontaktlaringizdagi qoʻngʻiroqlar tekshirilmaydi.",
                     "Yoqish", state.callGuard == true, onCalls,
                 ),
             )
@@ -123,7 +123,7 @@ fun OnboardingScreen(
         add(
             OnboardingPage(
                 Icons.Filled.Lock, "Tayyor!",
-                "Himoyachi ishga tushdi. \"Himoya\" bo'limidagi \"Maksimal himoya\" rejasidan qolgan qadamlarni " +
+                "Himoyachi ishga tushdi. \"Himoya\" boʻlimidagi \"Maksimal himoya\" rejasidan qolgan qadamlarni " +
                     "istalgan vaqtda bajarishingiz mumkin.",
                 null, false, {},
             ),
@@ -143,7 +143,7 @@ fun OnboardingScreen(
                 .statusBarsPadding(),
             contentAlignment = Alignment.Center,
         ) {
-            // Sahifa obyekti har chizishda qayta yaratiladi (lambdalar), shuning uchun animatsiya raqam va holatga bog'langan.
+            // Sahifa obyekti har chizishda qayta yaratiladi (lambdalar), shuning uchun animatsiya raqam va holatga bogʻlangan.
             AnimatedContent(index to page.done, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "icon") { (i, _) ->
                 val p = pages[i.coerceIn(0, pages.lastIndex)]
                 if (p.icon == null) {
@@ -202,7 +202,7 @@ fun OnboardingScreen(
             if (primaryIsAction) {
                 TextButton(onClick = ::next, modifier = Modifier.fillMaxWidth()) { Text("Keyinroq") }
             } else if (!last) {
-                TextButton(onClick = onFinish, modifier = Modifier.fillMaxWidth()) { Text("O'tkazib yuborish") }
+                TextButton(onClick = onFinish, modifier = Modifier.fillMaxWidth()) { Text("Oʻtkazib yuborish") }
             }
         }
     }

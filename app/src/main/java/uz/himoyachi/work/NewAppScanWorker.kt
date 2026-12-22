@@ -21,11 +21,11 @@ import uz.himoyachi.scanner.AppInventory
 import java.util.concurrent.TimeUnit
 
 /**
- * Yangi o'rnatilgan va yangilangan ilovalarni tekshiradi.
+ * Yangi oʻrnatilgan va yangilangan ilovalarni tekshiradi.
  *
- * Ikki yo'l bilan ishga tushadi: ilova jarayoni tirik bo'lsa — o'rnatilish
- * hodisasi bilan darhol; aks holda — har 15 daqiqada PackageManager'dagi
- * o'zgarishlar ro'yxati bo'yicha (Android 8+ hodisalarni manifest orqali bermaydi).
+ * Ikki yoʻl bilan ishga tushadi: ilova jarayoni tirik boʻlsa — oʻrnatilish
+ * hodisasi bilan darhol; aks holda — har 15 daqiqada PackageManager’dagi
+ * oʻzgarishlar roʻyxati boʻyicha (Android 8+ hodisalarni manifest orqali bermaydi).
  */
 class NewAppScanWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
 
@@ -43,7 +43,7 @@ class NewAppScanWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker
 
         val notified = prefs.getStringSet("notified", emptySet())!!.toMutableSet()
         for (pkg in targets) {
-            val risk = inventory.scanPackage(pkg) ?: continue // o'chirilgan ilova
+            val risk = inventory.scanPackage(pkg) ?: continue // oʻchirilgan ilova
             val mark = "$pkg:${risk.profile.sha256 ?: risk.score}"
             if (risk.level >= RiskLevel.HIGH && mark !in notified) {
                 Alerts.appThreat(ctx, risk)
@@ -63,7 +63,7 @@ class NewAppScanWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker
                 "new-app-scan", ExistingPeriodicWorkPolicy.KEEP,
                 PeriodicWorkRequestBuilder<NewAppScanWorker>(15, TimeUnit.MINUTES).build(),
             )
-            // Ilova jarayoni ishlab turganda o'rnatilishni darhol ushlaymiz.
+            // Ilova jarayoni ishlab turganda oʻrnatilishni darhol ushlaymiz.
             val filter = IntentFilter().apply {
                 addAction(Intent.ACTION_PACKAGE_ADDED)
                 addAction(Intent.ACTION_PACKAGE_REPLACED)

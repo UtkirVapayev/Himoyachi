@@ -3,9 +3,9 @@ package uz.himoyachi.core
 /**
  * Ilovaning xavf darajasini baholovchi dvigatel.
  *
- * Dvigatel Android'ga bog'liq emas: unga [AppProfile] beriladi, u esa
- * topilgan belgilar ([Finding]) va 0–100 oralig'idagi xavf balini qaytaradi.
- * Shu sababli uni oddiy JVM testlari bilan to'liq sinash mumkin.
+ * Dvigatel Android’ga bogʻliq emas: unga [AppProfile] beriladi, u esa
+ * topilgan belgilar ([Finding]) va 0–100 oraligʻidagi xavf balini qaytaradi.
+ * Shu sababli uni oddiy JVM testlari bilan toʻliq sinash mumkin.
  */
 data class AppProfile(
     val packageName: String,
@@ -19,17 +19,17 @@ data class AppProfile(
     val isSystemApp: Boolean,
     val targetSdk: Int,
     val sha256: String? = null,
-    /** Foydalanuvchi haqiqatda bergan ruxsatlar (so'ralganlarning bir qismi). */
+    /** Foydalanuvchi haqiqatda bergan ruxsatlar (soʻralganlarning bir qismi). */
     val grantedPermissions: Set<String> = emptySet(),
     /** Ilovaning Accessibility xizmati hozir yoqilganmi. */
     val accessibilityEnabled: Boolean = false,
-    /** Bildirishnomalarni o'qish huquqi foydalanuvchi tomonidan berilganmi. */
+    /** Bildirishnomalarni oʻqish huquqi foydalanuvchi tomonidan berilganmi. */
     val notificationAccessGranted: Boolean = false,
     /** Qurilma administratori sifatida faollashtirilganmi. */
     val deviceAdminActive: Boolean = false,
     /**
-     * Shu paket nomi bilan telefonda boshqa imzoli ilova o'rnatilgan bo'lsa — uning nomi.
-     * Ya'ni bu fayl o'rnatilgan haqiqiy ilovaning soxta nusxasi.
+     * Shu paket nomi bilan telefonda boshqa imzoli ilova oʻrnatilgan boʻlsa — uning nomi.
+     * Ya’ni bu fayl oʻrnatilgan haqiqiy ilovaning soxta nusxasi.
      */
     val impersonates: String? = null,
     /** Imzo sertifikatlarining SHA-1 izlari (katta harflarda, 40 belgi). */
@@ -39,9 +39,9 @@ data class AppProfile(
 enum class RiskLevel(val labelUz: String) {
     SAFE("Xavfsiz"),
     LOW("Past xavf"),
-    MEDIUM("O'rtacha xavf"),
+    MEDIUM("Oʻrtacha xavf"),
     HIGH("Yuqori xavf"),
-    CRITICAL("O'ta xavfli");
+    CRITICAL("Oʻta xavfli");
 
     companion object {
         fun fromScore(score: Int): RiskLevel = when {
@@ -79,7 +79,7 @@ object Permissions {
 }
 
 /**
- * Ma'lum kuzatuv dasturlari (stalkerware) ko'rsatkichlari: paket nomi → nomi, sertifikat izi → nomi.
+ * Ma’lum kuzatuv dasturlari (stalkerware) koʻrsatkichlari: paket nomi → nomi, sertifikat izi → nomi.
  * Manba: AssoEchap Stalkerware Indicators (CC-BY 4.0).
  */
 class StalkerwareIndex(
@@ -103,7 +103,7 @@ class AppRiskEngine(
             if (hash in knownMalwareHashes) {
                 findings += Finding(
                     "KNOWN_MALWARE", 100,
-                    "Bu fayl ma'lum zararli dasturlar bazasida bor. Darhol o'chiring.",
+                    "Bu fayl ma’lum zararli dasturlar bazasida bor. Darhol oʻchiring.",
                 )
             }
         }
@@ -111,13 +111,13 @@ class AppRiskEngine(
         stalkerware.match(app)?.let { name ->
             findings += Finding(
                 STALKERWARE, 100,
-                "Kuzatuv dasturi (stalkerware): «$name». U xabarlar, qo'ng'iroqlar, joylashuv va rasmlaringizni " +
+                "Kuzatuv dasturi (stalkerware): «$name». U xabarlar, qoʻngʻiroqlar, joylashuv va rasmlaringizni " +
                     "boshqa odamga yashirincha yuborishi mumkin.",
             )
         }
 
         // Tizim ilovalari ishlab chiqaruvchi tomonidan imzolangan; ularni
-        // ruxsatlar bo'yicha baholash ko'p xato signal beradi.
+        // ruxsatlar boʻyicha baholash koʻp xato signal beradi.
         if (!app.isSystemApp) {
             findings += permissionFindings(app)
         }
@@ -135,7 +135,7 @@ class AppRiskEngine(
 
         if (app.hasAccessibilityService) out += Finding(
             "ACCESSIBILITY", 30,
-            "Maxsus imkoniyatlar (Accessibility) xizmatiga ega: ekrandagi hamma narsani o'qiy va bosishi mumkin.",
+            "Maxsus imkoniyatlar (Accessibility) xizmatiga ega: ekrandagi hamma narsani oʻqiy va bosishi mumkin.",
         )
         if (app.accessibilityEnabled && sideloaded) out += Finding(
             "ACCESSIBILITY_ON", 15,
@@ -143,35 +143,35 @@ class AppRiskEngine(
         )
         if (readsSms) out += Finding(
             "SMS", 20,
-            "SMS xabarlarni o'qiydi: bank tasdiqlash kodlarini ko'rishi mumkin.",
+            "SMS xabarlarni oʻqiydi: bank tasdiqlash kodlarini koʻrishi mumkin.",
         )
         if (overlay) out += Finding(
             "OVERLAY", 15,
-            "Boshqa ilovalar ustidan oyna chiqara oladi: soxta kirish oynasi ko'rsatishi mumkin.",
+            "Boshqa ilovalar ustidan oyna chiqara oladi: soxta kirish oynasi koʻrsatishi mumkin.",
         )
         if (app.hasDeviceAdmin) out += Finding(
             "DEVICE_ADMIN", 20,
-            "Qurilma administratori bo'la oladi: o'chirilishiga to'sqinlik qilishi mumkin.",
+            "Qurilma administratori boʻla oladi: oʻchirilishiga toʻsqinlik qilishi mumkin.",
         )
         if (app.hasNotificationListener) out += Finding(
             "NOTIFICATIONS", 10,
-            "Barcha bildirishnomalarni o'qiydi.",
+            "Barcha bildirishnomalarni oʻqiydi.",
         )
         if (Permissions.REQUEST_INSTALL_PACKAGES in p) out += Finding(
             "INSTALLER", 10,
-            "Boshqa ilovalarni o'rnatishi mumkin.",
+            "Boshqa ilovalarni oʻrnatishi mumkin.",
         )
         if (sideloaded) out += Finding(
             "SIDELOADED", 15,
-            "Rasmiy do'kondan o'rnatilmagan (masalan, Telegram yoki brauzer orqali).",
+            "Rasmiy doʻkondan oʻrnatilmagan (masalan, Telegram yoki brauzer orqali).",
         )
         if (!app.hasLauncherIcon) out += Finding(
             "HIDDEN", 15,
-            "Ilovalar ro'yxatida belgisi yo'q: o'zini yashiradi.",
+            "Ilovalar roʻyxatida belgisi yoʻq: oʻzini yashiradi.",
         )
         if (app.targetSdk in 1..27) out += Finding(
             "OLD_TARGET", 5,
-            "Eski Android versiyasi uchun yozilgan: zamonaviy cheklovlarni chetlab o'tadi.",
+            "Eski Android versiyasi uchun yozilgan: zamonaviy cheklovlarni chetlab oʻtadi.",
         )
 
         app.impersonates?.let { original ->
@@ -185,12 +185,12 @@ class AppRiskEngine(
             FAMOUS_NAMES.firstOrNull { label.contains(it) }?.let { name ->
                 out += Finding(
                     "FAMOUS_NAME", 20,
-                    "Mashhur ilova nomini (\"$name\") ishlatadi, lekin rasmiy do'kondan emas — firibgarlar shunday niqoblanadi.",
+                    "Mashhur ilova nomini (\"$name\") ishlatadi, lekin rasmiy doʻkondan emas — firibgarlar shunday niqoblanadi.",
                 )
             }
         }
 
-        // Belgilar birikmasi alohida belgilardan ko'ra kuchliroq dalil.
+        // Belgilar birikmasi alohida belgilardan koʻra kuchliroq dalil.
         if (app.hasAccessibilityService && (readsSms || overlay) && sideloaded) out += Finding(
             "BANKER_PATTERN", 25,
             "Bank troyaniga xos birikma: Accessibility + SMS yoki ekran ustida oyna + norasmiy manba.",
@@ -211,7 +211,7 @@ class AppRiskEngine(
     companion object {
         const val STALKERWARE = "STALKERWARE"
 
-        /** Firibgarlar ko'p taqlid qiladigan ilova va xizmat nomlari (kichik harflarda). */
+        /** Firibgarlar koʻp taqlid qiladigan ilova va xizmat nomlari (kichik harflarda). */
         val FAMOUS_NAMES = listOf(
             "uzcard", "humo", "payme", "click", "paynet", "uzum", "kapitalbank", "ipoteka", "agrobank",
             "xalq bank", "hamkorbank", "anorbank", "asakabank", "tbc", "nbu", "soliq", "my.gov", "mygov",

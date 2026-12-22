@@ -11,7 +11,7 @@ import java.security.MessageDigest
 
 /**
  * Tasdiqlangan oxirgi bazani ilovaning shaxsiy papkasida saqlaydi.
- * O'qishda imzo qayta tekshiriladi: diskdagi fayl o'zgartirilgan bo'lsa, u ishlatilmaydi.
+ * Oʻqishda imzo qayta tekshiriladi: diskdagi fayl oʻzgartirilgan boʻlsa, u ishlatilmaydi.
  *
  * Bloom filtri alohida saqlanadi: u qabul qilingan paytdagi (imzolangan bazadan olingan)
  * xeshi bilan birga yoziladi. Shu sababli mobil internetda filtrni yuklamasdan, yangi
@@ -34,7 +34,7 @@ class FeedStore(context: Context) {
         }
     }
 
-    /** Saqlangan filtr — faqat diskdagi fayl yozilgan paytdagi xeshiga mos bo'lsa. */
+    /** Saqlangan filtr — faqat diskdagi fayl yozilgan paytdagi xeshiga mos boʻlsa. */
     fun loadBloom(): DomainBloom? = runCatching {
         if (!bloomFile.exists() || !bloomShaFile.exists()) return null
         val data = bloomFile.readBytes()

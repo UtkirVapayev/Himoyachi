@@ -44,7 +44,7 @@ data class UiState(
     val manualCheck: TextAnalysis? = null,
     val feed: FeedInfo = FeedInfo(),
     val wifi: WifiAssessment = WifiMonitor.state.value,
-    /** null — bu Android versiyasida qo'ng'iroq himoyasi yo'q (Android 10+ kerak). */
+    /** null — bu Android versiyasida qoʻngʻiroq himoyasi yoʻq (Android 10+ kerak). */
     val callGuard: Boolean? = null,
     val hardening: HardeningPlan? = null,
     val notificationsAllowed: Boolean = true,
@@ -52,7 +52,7 @@ data class UiState(
 )
 
 data class FeedInfo(
-    /** null — hali faqat ilova ichidagi boshlang'ich baza. */
+    /** null — hali faqat ilova ichidagi boshlangʻich baza. */
     val version: Long? = null,
     val domains: Int = 0,
     val hashes: Int = 0,
@@ -170,7 +170,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         return rm.isRoleHeld(android.app.role.RoleManager.ROLE_CALL_SCREENING)
     }
 
-    /** Foydalanuvchi qo'lda kiritgan xabar yoki havolani tekshirish. */
+    /** Foydalanuvchi qoʻlda kiritgan xabar yoki havolani tekshirish. */
     fun checkText(text: String) {
         _state.update { it.copy(manualCheck = if (text.isBlank()) null else ctx.intel.scamText.analyze(text)) }
     }

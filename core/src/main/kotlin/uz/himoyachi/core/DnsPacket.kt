@@ -1,10 +1,10 @@
 package uz.himoyachi.core
 
 /**
- * Lokal VPN orqali kelgan IPv4/UDP DNS paketlarini o'qish va javob yasash.
+ * Lokal VPN orqali kelgan IPv4/UDP DNS paketlarini oʻqish va javob yasash.
  *
- * Himoyachi VPN'i faqat soxta DNS manziliga yo'naltirilgan trafikni oladi,
- * shuning uchun bu yerda faqat bitta savolli oddiy DNS so'rovlari bilan ishlanadi.
+ * Himoyachi VPN’i faqat soxta DNS manziliga yoʻnaltirilgan trafikni oladi,
+ * shuning uchun bu yerda faqat bitta savolli oddiy DNS soʻrovlari bilan ishlanadi.
  */
 class DnsQuery(
     val srcIp: ByteArray,
@@ -47,7 +47,7 @@ object DnsPacket {
         )
     }
 
-    /** DNS so'rovidagi birinchi savol nomini qaytaradi ("example.com"). */
+    /** DNS soʻrovidagi birinchi savol nomini qaytaradi ("example.com"). */
     fun parseQName(dns: ByteArray): String? {
         if (dns.size < 12 || u16(dns, 4) < 1) return null
         val sb = StringBuilder()
@@ -55,7 +55,7 @@ object DnsPacket {
         while (i < dns.size) {
             val len = dns[i].toInt() and 0xFF
             if (len == 0) return sb.toString().lowercase()
-            if (len and 0xC0 != 0 || len > 63) return null // so'rovda siqilgan nom bo'lmaydi
+            if (len and 0xC0 != 0 || len > 63) return null // soʻrovda siqilgan nom boʻlmaydi
             if (i + 1 + len > dns.size) return null
             if (sb.isNotEmpty()) sb.append('.')
             for (k in 1..len) sb.append((dns[i + k].toInt() and 0xFF).toChar())
@@ -65,7 +65,7 @@ object DnsPacket {
         return null
     }
 
-    /** Savol qismining oxirigacha bo'lgan uzunlik (sarlavha + QNAME + QTYPE + QCLASS). */
+    /** Savol qismining oxirigacha boʻlgan uzunlik (sarlavha + QNAME + QTYPE + QCLASS). */
     private fun questionEnd(dns: ByteArray): Int? {
         var i = 12
         while (i < dns.size) {
@@ -76,7 +76,7 @@ object DnsPacket {
         return null
     }
 
-    /** Bloklangan domen uchun NXDOMAIN ("bunday domen yo'q") javobi. */
+    /** Bloklangan domen uchun NXDOMAIN ("bunday domen yoʻq") javobi. */
     fun blockedDnsResponse(query: ByteArray): ByteArray {
         val end = questionEnd(query) ?: query.size
         val r = query.copyOfRange(0, end)
@@ -88,13 +88,13 @@ object DnsPacket {
         return r
     }
 
-    /** DNS javobini so'rov yuborgan ilovaga qaytariladigan IPv4/UDP paketga o'raydi. */
+    /** DNS javobini soʻrov yuborgan ilovaga qaytariladigan IPv4/UDP paketga oʻraydi. */
     fun wrapResponse(q: DnsQuery, dnsResponse: ByteArray): ByteArray {
         val total = 20 + 8 + dnsResponse.size
         val p = ByteArray(total)
         p[0] = 0x45
         put16(p, 2, total)
-        p[6] = 0x40 // Don't Fragment
+        p[6] = 0x40 // Don’t Fragment
         p[8] = 64   // TTL
         p[9] = PROTO_UDP.toByte()
         q.dstIp.copyInto(p, 12)

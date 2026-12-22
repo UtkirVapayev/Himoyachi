@@ -9,11 +9,11 @@ import kotlin.math.roundToInt
 /**
  * Yuz minglab fishing domenlarini telefonda ixcham saqlash uchun Bloom filtri.
  *
- * Filtr "bu domen ro'yxatda YO'Q" deganda har doim to'g'ri aytadi. "Bor" deganda
+ * Filtr "bu domen roʻyxatda YOʻQ" deganda har doim toʻgʻri aytadi. "Bor" deganda
  * juda kichik ehtimol bilan adashishi mumkin (bu yerda ~1/1 000 000). Shuning uchun
- * rasmiy va mashhur saytlar har doim filtrdan OLDIN oq ro'yxat orqali tekshiriladi.
+ * rasmiy va mashhur saytlar har doim filtrdan OLDIN oq roʻyxat orqali tekshiriladi.
  *
- * Xeshlash (Python builder bilan bayt-bayt bir xil bo'lishi shart):
+ * Xeshlash (Python builder bilan bayt-bayt bir xil boʻlishi shart):
  *   h = SHA-256(normalize(domen)); h1 = h[0..8], h2 = h[8..16] (big-endian, ishorasiz 64 bit)
  *   i-indeks = (h1 + i·h2) mod 2^64 mod m,  i = 0..k-1;  bit j → bayt j/8, bit j%8 (kichigidan).
  *
@@ -45,13 +45,13 @@ class DomainBloom private constructor(
         private const val MAX_BITS = 16L * 1024 * 1024 * 8
 
         fun parse(data: ByteArray): DomainBloom {
-            require(data.size >= HEADER && data.copyOfRange(0, 4).contentEquals(MAGIC)) { "Bloom: noma'lum format" }
+            require(data.size >= HEADER && data.copyOfRange(0, 4).contentEquals(MAGIC)) { "Bloom: noma’lum format" }
             val buf = ByteBuffer.wrap(data, 4, data.size - 4)
-            require(buf.get().toInt() == 1) { "Bloom: noma'lum versiya" }
+            require(buf.get().toInt() == 1) { "Bloom: noma’lum versiya" }
             val k = buf.get().toInt() and 0xFF
             val count = buf.int
             val m = buf.long
-            require(k in 1..32 && m in 8..MAX_BITS) { "Bloom: noto'g'ri parametrlar" }
+            require(k in 1..32 && m in 8..MAX_BITS) { "Bloom: notoʻgʻri parametrlar" }
             val size = ceil(m / 8.0).toInt()
             require(data.size == HEADER + size) { "Bloom: hajm mos emas" }
             return DomainBloom(data.copyOfRange(HEADER, data.size), m, k, count)

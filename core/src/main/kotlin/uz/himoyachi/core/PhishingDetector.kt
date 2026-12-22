@@ -3,8 +3,8 @@ package uz.himoyachi.core
 /**
  * Domen nomini fishing belgilariga tekshiradi.
  *
- * Tartib: rasmiy domenlar ro'yxati (ruxsat) → bloklash ro'yxati → evristika.
- * Evristika O'zbekistondagi bank va to'lov brendlarini taqlid qiluvchi
+ * Tartib: rasmiy domenlar roʻyxati (ruxsat) → bloklash roʻyxati → evristika.
+ * Evristika Oʻzbekistondagi bank va toʻlov brendlarini taqlid qiluvchi
  * domenlarga qaratilgan (masalan, `uzcard-bonus.top`).
  */
 enum class UrlAction { ALLOW, WARN, BLOCK }
@@ -14,9 +14,9 @@ data class DomainVerdict(val domain: String, val action: UrlAction, val score: I
 class PhishingDetector(
     blockedDomains: Collection<String> = emptyList(),
     officialDomains: Collection<String> = DEFAULT_OFFICIAL_DOMAINS,
-    /** Yuz minglab fishing domenlari (Phishing.Database va b.) — aniq nom bo'yicha. */
+    /** Yuz minglab fishing domenlari (Phishing.Database va b.) — aniq nom boʻyicha. */
     private val bloom: DomainBloom? = null,
-    /** Faqat o'zi himoyalangan xosting domenlari (masalan, pages.dev). */
+    /** Faqat oʻzi himoyalangan xosting domenlari (masalan, pages.dev). */
     exactAllow: Collection<String> = emptyList(),
 ) {
     private val allowExact = exactAllow.map(::normalize).toHashSet()
@@ -44,8 +44,8 @@ class PhishingDetector(
         val tokens = labels.dropLast(1).flatMap { it.split('-') }.filter { it.isNotEmpty() }
         val body = labels.dropLast(1).joinToString(".")
 
-        // Uzun, o'ziga xos brend nomlari qism sifatida ham qidiriladi
-        // ("uzcardbonus"), qisqa va umumiy nomlar esa faqat alohida so'z bo'lsa
+        // Uzun, oʻziga xos brend nomlari qism sifatida ham qidiriladi
+        // ("uzcardbonus"), qisqa va umumiy nomlar esa faqat alohida soʻz boʻlsa
         // ("google-verify"), aks holda googleapis.com kabi rasmiy xizmatlar ham ushlanadi.
         val brand = BRANDS_EXACT.firstOrNull { it in tokens }
             ?: BRANDS_CONTAINED.firstOrNull { body.contains(it) }
@@ -59,23 +59,23 @@ class PhishingDetector(
         }
         if (tld in SUSPICIOUS_TLDS) {
             score += 15
-            reasons += "Firibgarlar ko'p ishlatadigan .$tld zonasi"
+            reasons += "Firibgarlar koʻp ishlatadigan .$tld zonasi"
         }
         if (tokens.any { it in BAIT_WORDS }) {
             score += 15
-            reasons += "Aldovchi so'zlar (bonus, yutuq, tasdiqlash...)"
+            reasons += "Aldovchi soʻzlar (bonus, yutuq, tasdiqlash...)"
         }
         if (domain.count { it == '-' } >= 3) {
             score += 10
-            reasons += "Juda ko'p chiziqcha"
+            reasons += "Juda koʻp chiziqcha"
         }
         if (domain.length > 40) {
             score += 10
-            reasons += "G'ayrioddiy uzun nom"
+            reasons += "Gʻayrioddiy uzun nom"
         }
         if (labels.size >= 5) {
             score += 10
-            reasons += "Ko'p darajali subdomen"
+            reasons += "Koʻp darajali subdomen"
         }
 
         val action = when {
@@ -86,7 +86,7 @@ class PhishingDetector(
         return DomainVerdict(domain, action, score.coerceAtMost(100), reasons)
     }
 
-    /** To'liq havoladan domenni ajratib tekshiradi. */
+    /** Toʻliq havoladan domenni ajratib tekshiradi. */
     fun checkUrl(url: String): DomainVerdict = check(hostOf(url))
 
     private fun matchesSuffix(domain: String, set: Set<String>): Boolean {
@@ -109,7 +109,7 @@ class PhishingDetector(
         }
 
         val DEFAULT_OFFICIAL_DOMAINS = listOf(
-            // To'lov tizimlari
+            // Toʻlov tizimlari
             "uzcard.uz", "humocard.uz", "humo.uz", "payme.uz", "click.uz", "uzum.uz", "paynet.uz",
             // Banklar
             "nbu.uz", "kapitalbank.uz", "ipotekabank.uz", "agrobank.uz", "xb.uz", "sqb.uz",

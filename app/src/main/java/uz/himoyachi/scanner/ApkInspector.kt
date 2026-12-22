@@ -18,10 +18,10 @@ import java.security.MessageDigest
 import java.util.UUID
 
 /**
- * O'rnatilmagan APK faylni tekshiradi (masalan, Telegram'da kelgan fayl).
+ * Oʻrnatilmagan APK faylni tekshiradi (masalan, Telegram’da kelgan fayl).
  *
- * Fayl vaqtincha ilovaning shaxsiy keshiga nusxalanadi, tahlil qilinadi va darhol o'chiriladi.
- * Fayl hech qachon ishga tushirilmaydi va o'rnatilmaydi.
+ * Fayl vaqtincha ilovaning shaxsiy keshiga nusxalanadi, tahlil qilinadi va darhol oʻchiriladi.
+ * Fayl hech qachon ishga tushirilmaydi va oʻrnatilmaydi.
  */
 class ApkInspector(private val context: Context, private val engine: AppRiskEngine) {
 
@@ -30,7 +30,7 @@ class ApkInspector(private val context: Context, private val engine: AppRiskEngi
         val sizeBytes: Long,
         val risk: AppRisk?,
         val icon: Bitmap?,
-        /** Faylni o'qib bo'lmagan bo'lsa — sababi. */
+        /** Faylni oʻqib boʻlmagan boʻlsa — sababi. */
         val error: String? = null,
     )
 
@@ -38,13 +38,13 @@ class ApkInspector(private val context: Context, private val engine: AppRiskEngi
 
     fun inspect(uri: Uri): Report {
         val name = displayName(uri)
-        if (uri.scheme != "content") return Report(name, 0, null, null, "Bu fayl turini ochib bo'lmaydi")
+        if (uri.scheme != "content") return Report(name, 0, null, null, "Bu fayl turini ochib boʻlmaydi")
 
         val dir = File(context.cacheDir, "apk-check").apply { mkdirs() }
         val tmp = File(dir, UUID.randomUUID().toString() + ".apk")
         try {
             val (size, sha) = copyWithHash(uri, tmp)
-                ?: return Report(name, 0, null, null, "Fayl juda katta yoki uni o'qib bo'lmadi")
+                ?: return Report(name, 0, null, null, "Fayl juda katta yoki uni oʻqib boʻlmadi")
 
             val info = archiveInfo(tmp.path)
                 ?: return Report(name, size, null, null, "Bu Android ilovasi emas yoki fayl buzilgan. Uni ochmang.")
@@ -56,12 +56,12 @@ class ApkInspector(private val context: Context, private val engine: AppRiskEngi
             val profile = AppProfile(
                 packageName = info.packageName,
                 label = ai.loadLabel(pm).toString(),
-                installerPackage = null, // telefonga rasmiy do'kondan kelmagan
+                installerPackage = null, // telefonga rasmiy doʻkondan kelmagan
                 requestedPermissions = info.requestedPermissions?.toSet().orEmpty(),
                 hasAccessibilityService = info.services.orEmpty().any { it.permission == Manifest.permission.BIND_ACCESSIBILITY_SERVICE },
                 hasNotificationListener = info.services.orEmpty().any { it.permission == Manifest.permission.BIND_NOTIFICATION_LISTENER_SERVICE },
                 hasDeviceAdmin = info.receivers.orEmpty().any { it.permission == Manifest.permission.BIND_DEVICE_ADMIN },
-                // Arxivdan ilova belgisi bor-yo'qligini ishonchli bilib bo'lmaydi — xato signal bermaslik uchun "bor" deymiz.
+                // Arxivdan ilova belgisi bor-yoʻqligini ishonchli bilib boʻlmaydi — xato signal bermaslik uchun "bor" deymiz.
                 hasLauncherIcon = true,
                 isSystemApp = false,
                 targetSdk = ai.targetSdkVersion,
@@ -106,8 +106,8 @@ class ApkInspector(private val context: Context, private val engine: AppRiskEngi
     }
 
     /**
-     * Shu paket nomi bilan o'rnatilgan ilova bor, lekin imzolari umuman mos kelmasa —
-     * fayl o'sha ilovaning soxta nusxasi. Imzo mos kelsa, bu oddiy yangilanish.
+     * Shu paket nomi bilan oʻrnatilgan ilova bor, lekin imzolari umuman mos kelmasa —
+     * fayl oʻsha ilovaning soxta nusxasi. Imzo mos kelsa, bu oddiy yangilanish.
      */
     private fun impersonatedApp(archive: PackageInfo): String? = runCatching {
         val installed = if (Build.VERSION.SDK_INT >= 33) {
@@ -120,7 +120,7 @@ class ApkInspector(private val context: Context, private val engine: AppRiskEngi
         val b = SigningCerts.digests(installed, "SHA-256")
         if (a.isEmpty() || b.isEmpty() || a.intersect(b).isNotEmpty()) return null
         installed.applicationInfo!!.loadLabel(pm).toString()
-    }.getOrNull() // o'rnatilmagan — taqqoslaydigan narsa yo'q
+    }.getOrNull() // oʻrnatilmagan — taqqoslaydigan narsa yoʻq
 
     private fun displayName(uri: Uri): String = runCatching {
         context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->

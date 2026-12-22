@@ -19,10 +19,10 @@ import uz.himoyachi.guard.Alerts
 import uz.himoyachi.vpn.DnsFilterVpnService
 
 /**
- * Wi-Fi tarmog'ini kuzatadi va xavfli tarmoqqa ulanganda ogohlantiradi.
+ * Wi-Fi tarmogʻini kuzatadi va xavfli tarmoqqa ulanganda ogohlantiradi.
  *
- * Asosiy tarmoqni emas, aynan Wi-Fi'ni kuzatamiz: veb himoya yoqilganda tizim
- * asosiy tarmoq sifatida VPN'ni ko'rsatadi va Wi-Fi holati ko'rinmay qoladi.
+ * Asosiy tarmoqni emas, aynan Wi-Fi’ni kuzatamiz: veb himoya yoqilganda tizim
+ * asosiy tarmoq sifatida VPN’ni koʻrsatadi va Wi-Fi holati koʻrinmay qoladi.
  */
 object WifiMonitor {
     private val _state = MutableStateFlow(WifiAssessor.assess(NetworkSnapshot(onWifi = false)))
@@ -61,7 +61,7 @@ object WifiMonitor {
         })
     }
 
-    /** Veb himoya yoqilganda yoki o'chganda maslahatni yangilash uchun. */
+    /** Veb himoya yoqilganda yoki oʻchganda maslahatni yangilash uchun. */
     fun refresh(context: Context) {
         val network = synchronized(this) { caps.keys.firstOrNull() } ?: return
         update(context.applicationContext, network)
@@ -80,7 +80,7 @@ object WifiMonitor {
         val assessment = WifiAssessor.assess(snapshot)
         _state.value = assessment
 
-        // Bitta tarmoq uchun soatiga ko'pi bilan bir marta ogohlantiramiz.
+        // Bitta tarmoq uchun soatiga koʻpi bilan bir marta ogohlantiramiz.
         val key = network.toString()
         val now = System.currentTimeMillis()
         if (assessment.shouldAlert && (key != lastAlertKey || now - lastAlertAt > 60 * 60_000)) {

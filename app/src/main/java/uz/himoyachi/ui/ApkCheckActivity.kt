@@ -56,7 +56,7 @@ import uz.himoyachi.scanner.ApkInspector
 
 /**
  * "Ochish → Himoyachi" yoki "Ulashish → Himoyachi" orqali kelgan APK faylni
- * o'rnatishdan OLDIN tekshiradi va xulosani oddiy tilda ko'rsatadi.
+ * oʻrnatishdan OLDIN tekshiradi va xulosani oddiy tilda koʻrsatadi.
  */
 class ApkCheckActivity : ComponentActivity() {
 
@@ -111,19 +111,19 @@ private fun ApkReport(report: ApkInspector.Report, onClose: () -> Unit) {
             else -> level!!.color()
         }
         val (icon, headline, advice) = when {
-            risk == null -> Triple(Icons.Filled.Warning, "Tekshirib bo'lmadi", report.error ?: "")
+            risk == null -> Triple(Icons.Filled.Warning, "Tekshirib boʻlmadi", report.error ?: "")
             dangerous -> Triple(
-                Icons.Filled.Dangerous, "O'RNATMANG",
-                "Bu fayl xavfli. Uni o'rnatmang va yuborgan odamga ishonmang — tanishingiz nomidan ham yozishlari mumkin. " +
-                    "Faylni Telegram'dan o'chiring.",
+                Icons.Filled.Dangerous, "OʻRNATMANG",
+                "Bu fayl xavfli. Uni oʻrnatmang va yuborgan odamga ishonmang — tanishingiz nomidan ham yozishlari mumkin. " +
+                    "Faylni Telegram’dan oʻchiring.",
             )
             level == RiskLevel.SAFE -> Triple(
                 Icons.Filled.CheckCircle, "Xavf belgilari topilmadi",
-                "Shunga qaramay, ilovalarni faqat Google Play yoki rasmiy saytdan o'rnatish eng xavfsiz yo'l.",
+                "Shunga qaramay, ilovalarni faqat Google Play yoki rasmiy saytdan oʻrnatish eng xavfsiz yoʻl.",
             )
             else -> Triple(
-                Icons.Filled.Warning, "Ehtiyot bo'ling",
-                "Bu ilovada shubhali belgilar bor. Uni kim yuborganini va nima uchun kerakligini aniq bilmasangiz, o'rnatmang.",
+                Icons.Filled.Warning, "Ehtiyot boʻling",
+                "Bu ilovada shubhali belgilar bor. Uni kim yuborganini va nima uchun kerakligini aniq bilmasangiz, oʻrnatmang.",
             )
         }
 
@@ -182,7 +182,7 @@ private fun ApkReport(report: ApkInspector.Report, onClose: () -> Unit) {
             onClick = onClose,
             modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
             colors = ButtonDefaults.buttonColors(containerColor = if (dangerous) Brand.Danger else MaterialTheme.colorScheme.primary),
-        ) { Text(if (dangerous) "Tushundim, o'rnatmayman" else "Yopish") }
+        ) { Text(if (dangerous) "Tushundim, oʻrnatmayman" else "Yopish") }
     }
 }
 

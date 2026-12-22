@@ -42,7 +42,7 @@ import androidx.core.graphics.drawable.toBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Xavfsizlik balini ko'rsatuvchi animatsiyali halqa. */
+/** Xavfsizlik balini koʻrsatuvchi animatsiyali halqa. */
 @Composable
 fun ScoreRing(score: Int?, color: Color, label: String, modifier: Modifier = Modifier, size: Dp = 176.dp) {
     val progress = remember { Animatable(0f) }

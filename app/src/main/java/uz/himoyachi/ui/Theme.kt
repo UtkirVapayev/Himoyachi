@@ -14,7 +14,7 @@ import uz.himoyachi.core.OverallStatus
 import uz.himoyachi.core.RiskLevel
 import uz.himoyachi.core.TextVerdict
 
-/** Himoyachi brend ranglari: ikonkadagi to'q ko'k, firuza va naqsh rangi. */
+/** Himoyachi brend ranglari: ikonkadagi toʻq koʻk, firuza va naqsh rangi. */
 object Brand {
     val Navy = Color(0xFF0B2447)
     val DeepTeal = Color(0xFF0E6B73)
