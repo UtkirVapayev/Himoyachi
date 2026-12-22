@@ -14,6 +14,7 @@ MVP'ning asosiy modullarini o'z ichiga oladi.
 | Yangi o'rnatilgan ilovalarni avtomatik tekshirish | `app/work/NewAppScanWorker.kt` | Tayyor |
 | Xabar yoki havolani qo'lda tekshirish | `app/ui/Screens.kt` | Tayyor |
 | "Maksimal himoya": qadamma-qadam to'liq himoyalash rejasi, noma'lum manbalardan o'rnatish ruxsati berilgan ilovalar | `core/Hardening.kt`, `app/scanner/UnknownSources.kt` | Tayyor |
+| Qurilmadagi AI modeli: ruxsatlar to'plami bo'yicha zararli ilovani taxmin qilish, sababini tushuntiradi; faqat rasmiy do'kondan tashqari ilovalar va APK tekshiruvi uchun. Natijalar: `tools/ml/REPORT.md` | `core/MalwareModel.kt`, `tools/ml/train.py` | Tayyor |
 | Kuzatuv dasturlarini (stalkerware) aniqlash: paket nomi va imzo sertifikati bo'yicha, xavfsiz ogohlantirish, yordam raqamlari | `core/AppRiskEngine.kt` (StalkerwareIndex), `app/scanner/SigningCerts.kt` | Tayyor |
 | Qo'ng'iroq himoyasi: yashirin, chet el va soxta raqamlar, firibgar raqamlar ro'yxati, "qo'ng'iroq + SMS kod" ssenariysi | `core/CallRules.kt`, `app/guard/CallGuardService.kt` | Tayyor |
 | Wi-Fi xavfsizligi (ochiq/WEP tarmoq, kirish sahifasi, "Shaxsiy DNS" tekshiruvi) va ogohlantirish | `core/WifiAssessment.kt`, `app/audit/WifiMonitor.kt` | Tayyor |
@@ -55,6 +56,7 @@ Phishing.Database ──┘  → phish.bloom (~390 ming fishing domeni, ~1,4 MB,
 | [abuse.ch URLhaus](https://urlhaus.abuse.ch/), [MalwareBazaar](https://bazaar.abuse.ch/) | zararli domenlar, Android zararli fayl xeshlari | CC0 |
 | [Phishing.Database](https://github.com/mitchellkrogza/Phishing.Database) | faol fishing domenlari | MIT |
 | [AssoEchap Stalkerware Indicators](https://github.com/AssoEchap/stalkerware-indicators) | kuzatuv dasturlari: paketlar, sertifikatlar, xeshlar, serverlar | CC BY 4.0 |
+| [NATICUSdroid](https://doi.org/10.24432/C5FS64) (Mathur va b., UCI ML Repository) | AI modelini o'qitish uchun 29 332 ta ilovaning ruxsatlari | CC BY 4.0 |
 
 Manbalar ilovaning Himoya bo'limida ham ko'rsatiladi (CC BY talabi).
 

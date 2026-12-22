@@ -94,6 +94,7 @@ class AppRiskEngine(
     private val knownMalwareHashes: Set<String> = emptySet(),
     private val trustedInstallers: Set<String> = DEFAULT_TRUSTED_INSTALLERS,
     private val stalkerware: StalkerwareIndex = StalkerwareIndex(),
+    private val model: MalwareModel? = null,
 ) {
 
     fun evaluate(app: AppProfile): AppRisk {
@@ -190,6 +191,27 @@ class AppRiskEngine(
             }
         }
 
+        // AI modeli faqat rasmiy do'kondan kelmagan ilovalar uchun: Google Play ilovalari allaqachon
+        // tekshirilgan, ularda modelning ~1–5% xato signali behuda xavotir uyg'otardi.
+        // Model faqat xavfni OSHIRISHI mumkin — hech qachon qoidalar topgan xavfni kamaytirmaydi.
+        if (sideloaded && model != null) {
+            val pr = model.predict(p)
+            val pct = (pr.probability * 100).toInt()
+            val why = pr.topReasons.joinToString(", ") { MalwareModel.describe(it) }
+            when {
+                pr.probability >= model.thresholdHigh -> out += Finding(
+                    AI_MODEL, 25,
+                    "AI tahlili: ruxsatlar toʻplami zararli ilovalarnikiga $pct% oʻxshash" +
+                        (if (why.isNotEmpty()) " (asosan: $why)." else "."),
+                )
+                pr.probability >= model.thresholdMedium -> out += Finding(
+                    AI_MODEL, 10,
+                    "AI tahlili: ruxsatlar toʻplami zararli ilovalarnikiga biroz oʻxshash ($pct%)" +
+                        (if (why.isNotEmpty()) ": $why." else "."),
+                )
+            }
+        }
+
         // Belgilar birikmasi alohida belgilardan koʻra kuchliroq dalil.
         if (app.hasAccessibilityService && (readsSms || overlay) && sideloaded) out += Finding(
             "BANKER_PATTERN", 25,
@@ -210,6 +232,7 @@ class AppRiskEngine(
 
     companion object {
         const val STALKERWARE = "STALKERWARE"
+        const val AI_MODEL = "AI_MODEL"
 
         /** Firibgarlar koʻp taqlid qiladigan ilova va xizmat nomlari (kichik harflarda). */
         val FAMOUS_NAMES = listOf(

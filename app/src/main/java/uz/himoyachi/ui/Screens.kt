@@ -619,7 +619,8 @@ private fun ProtectionTab(
         item {
             Text(
                 "Tahdid ma’lumotlari manbalari: abuse.ch URLhaus va MalwareBazaar (CC0), " +
-                    "Phishing.Database (MIT), AssoEchap Stalkerware Indicators (CC BY 4.0), " +
+                    "Phishing.Database (MIT), AssoEchap Stalkerware Indicators (CC BY 4.0); " +
+                    "AI modeli NATICUSdroid maʼlumotlarida oʻqitilgan (Mathur va b., UCI, CC BY 4.0), " +
                     "shuningdek mahalliy tekshirilgan roʻyxatlar.",
                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),
