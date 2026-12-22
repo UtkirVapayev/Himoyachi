@@ -36,8 +36,8 @@ class ScreenshotTest {
 
     @get:Rule val compose = createComposeRule()
 
-    private fun shot(name: String, content: @androidx.compose.runtime.Composable () -> Unit) {
-        compose.setContent { HimoyachiTheme { content() } }
+    private fun shot(name: String, cyrillic: Boolean = false, content: @androidx.compose.runtime.Composable () -> Unit) {
+        compose.setContent { HimoyachiTheme(cyrillic = cyrillic) { content() } }
         compose.waitForIdle()
         compose.onRoot().captureRoboImage("build/outputs/roborazzi/$name.png")
     }
@@ -65,6 +65,17 @@ class ScreenshotTest {
     }
 
     @Test fun apkXavfli() = shot("09_apk_xavfli") { ApkCheckScreen(Demo.dangerousApk, onClose = {}) }
+
+    @Test fun holatKirill() = shot("11_holat_kirill", cyrillic = true) {
+        HimoyachiContent(Demo.state, vpnOn = true, ScreenActions(), initialTab = 0)
+    }
+
+    @Config(qualifiers = TALL_PHONE)
+    @Test fun himoyaKirill() = shot("12_himoya_kirill", cyrillic = true) {
+        HimoyachiContent(Demo.state, vpnOn = false, ScreenActions(), initialTab = 3)
+    }
+
+    @Test fun apkXavfliKirill() = shot("13_apk_xavfli_kirill", cyrillic = true) { ApkCheckScreen(Demo.dangerousApk, onClose = {}) }
 
     @Test fun apkXavfsiz() = shot("10_apk_xavfsiz") { ApkCheckScreen(Demo.safeApk, onClose = {}) }
 }
