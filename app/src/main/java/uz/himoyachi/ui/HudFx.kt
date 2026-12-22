@@ -110,7 +110,7 @@ fun GlitchText(text: String, style: TextStyle, color: Color = Color.White, modif
             Text(text, style = style, color = Color(0xFFFF2E88).copy(alpha = 0.8f), modifier = Modifier.offset(x = shift.dp))
             Text(text, style = style, color = Hud.Cyan.copy(alpha = 0.8f), modifier = Modifier.offset(x = (-shift).dp))
         }
-        Text(text, style = style, color = color)
+        Text(text, style = style, color = color, maxLines = 1)
     }
 }
 

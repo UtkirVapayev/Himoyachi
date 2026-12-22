@@ -80,6 +80,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -168,7 +170,7 @@ fun HimoyachiContent(state: UiState, vpnOn: Boolean, actions: ScreenActions, ini
                                 Box(Modifier.width(if (tab == i) 22.dp else 0.dp).height(2.dp).background(Hud.Cyan))
                             }
                         },
-                        label = { Text(t.title.uppercase(), style = MaterialTheme.typography.labelSmall) },
+                        label = { Text(t.title.uppercase(), style = MaterialTheme.typography.labelSmall, fontSize = 10.sp, maxLines = 1) },
                         colors = NavigationBarItemDefaults.colors(
                             indicatorColor = Color.Transparent,
                             selectedIconColor = Hud.Cyan, selectedTextColor = Hud.Cyan,
@@ -250,11 +252,10 @@ private fun StatusHeader(state: UiState, vpnOn: Boolean, onScan: () -> Unit, onG
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Image(painterResource(R.drawable.ic_logo), null, Modifier.size(32.dp))
             Spacer(Modifier.width(10.dp))
-            Column {
+            Column(Modifier.weight(1f)) {
                 GlitchText("HIMOYACHI", style = MaterialTheme.typography.titleLarge)
                 HudStatusDot(on = vpnOn || state.listenerEnabled)
             }
-            Spacer(Modifier.weight(1f))
             ScriptToggle()
         }
         Spacer(Modifier.height(12.dp))
@@ -263,17 +264,21 @@ private fun StatusHeader(state: UiState, vpnOn: Boolean, onScan: () -> Unit, onG
         val busy = state.scanning || summary == null
         val alarm = !busy && summary?.status == OverallStatus.DANGER
         val ringColor = if (busy) Brand.Teal else summary?.status.color()
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            DataRail(Modifier.weight(1f))
+        // Tor ekranda (yoki katta shriftda) yon maʼlumot oqimi yashiriladi, radar kichrayadi
+        val wide = LocalConfiguration.current.screenWidthDp >= 400 && LocalDensity.current.fontScale <= 1.15f
+        val ring = if (wide) 220.dp else 184.dp
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+            if (wide) DataRail(Modifier.weight(1f))
             Box(contentAlignment = Alignment.Center) {
-                TargetLock(250.dp, if (alarm) Brand.Danger else Hud.Cyan, alarm)
+                TargetLock(ring + 30.dp, if (alarm) Brand.Danger else Hud.Cyan, alarm)
                 ScoreRing(
                     score = if (busy) null else summary?.score,
                     color = ringColor,
                     label = if (busy) "Tekshirilmoqda" else summary?.status?.labelUz.orEmpty(),
+                    size = ring,
                 )
             }
-            DataRail(Modifier.weight(1f), alignEnd = true)
+            if (wide) DataRail(Modifier.weight(1f), alignEnd = true)
         }
         if (alarm) {
             Spacer(Modifier.height(6.dp))
