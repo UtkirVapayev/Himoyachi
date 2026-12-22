@@ -2,6 +2,7 @@ package uz.himoyachi.data
 
 import android.content.Context
 import uz.himoyachi.core.AppRiskEngine
+import uz.himoyachi.core.MalwareModel
 import uz.himoyachi.core.CallRules
 import uz.himoyachi.core.PhishingDetector
 import uz.himoyachi.core.ScamTextDetector
@@ -42,6 +43,7 @@ class ThreatIntel(
                 riskEngine = AppRiskEngine(
                     knownMalwareHashes = hashes,
                     stalkerware = StalkerwareIndex(feed?.stalkerPackages.orEmpty(), feed?.stalkerCerts.orEmpty()),
+                    model = loadModel(context),
                 ),
                 phishing = phishing,
                 scamText = ScamTextDetector(phishing),
@@ -52,6 +54,11 @@ class ThreatIntel(
                 callRules = CallRules(feed?.phones.orEmpty()),
             )
         }
+
+        /** AI modeli buzilgan yoki yo'q bo'lsa — ilova usiz, faqat qoidalar bilan ishlaydi. */
+        private fun loadModel(context: Context): MalwareModel? = runCatching {
+            MalwareModel.parse(context.assets.open("ml_model.txt").bufferedReader().readText())
+        }.getOrNull()
 
         private fun readList(context: Context, asset: String): List<String> =
             runCatching {
