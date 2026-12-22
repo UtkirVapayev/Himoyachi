@@ -23,6 +23,16 @@ from sklearn.model_selection import StratifiedKFold, cross_val_score, train_test
 from ucimlrepo import fetch_ucirepo
 
 
+# 2010–2019 ma'lumotlarida "xavfsiz" ko'ringan, lekin bugun zararli dasturlar faol ishlatadigan
+# belgilar. Ularni o'rgatsak, model zamonaviy troyanlarni (masalan, Telegram orqali keladigan,
+# qo'shimcha APK o'rnatuvchi "dropper"larni) xavfsiz deb o'ylashni o'rganadi.
+ERA_BIASED = {
+    "android.permission.REQUEST_INSTALL_PACKAGES",              # bugun: dropper'larning asosiy quroli
+    "com.google.android.c2dm.permission.RECEIVE",               # bugun: troyanlar ham push-xabarlardan foydalanadi
+    "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE",
+}
+
+
 def threshold_for_fpr(scores_benign, fpr):
     """Toza ilovalarning ko'pi bilan `fpr` ulushi shu ostonadan oshadigan eng past chegara."""
     return float(np.quantile(scores_benign, 1 - fpr))
@@ -35,6 +45,7 @@ def main():
 
     ds = fetch_ucirepo(id=722)
     X = ds.data.features.astype(int)
+    X = X.drop(columns=[c for c in X.columns if c in ERA_BIASED])
     y_raw = ds.data.targets.iloc[:, 0]
     print("Yorliqlar:", y_raw.value_counts().to_dict(), file=sys.stderr)
     y = (y_raw.astype(int) == 1).astype(int).values  # 1 = zararli (UCI tavsifi)
@@ -87,6 +98,7 @@ def main():
         f"- Ma'lumot: NATICUSdroid, {len(y)} ta ilova ({int(y.sum())} zararli, {int((1 - y).sum())} toza), 2010–2019",
         f"- Sinov: o'qitishda ishlatilmagan {len(y_te)} ta ilova (30%)",
         f"- Model: logistik regressiya, C={best_c} (5 karra kross-validatsiya AUC {best_auc:.4f})",
+        f"- Chiqarib tashlangan eskirgan belgilar: {', '.join(sorted(ERA_BIASED))}",
         f"- **Sinov AUC: {auc:.4f}**", "",
         "| Daraja | Ostona | Zararlilarni aniqlash | Toza ilovani adashib belgilash | Aniqlik |",
         "|---|---|---|---|---|",
