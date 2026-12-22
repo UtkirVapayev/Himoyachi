@@ -1,0 +1,31 @@
+name: AI modelini o'qitish
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install "scikit-learn>=1.4" "numpy>=1.26" "pandas>=2" ucimlrepo
+      - name: O'qitish va baholash
+        run: python tools/ml/train.py --out mlout
+      - run: cat mlout/report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: "`ml-model` branchiga joylash (ko'rib chiqish uchun)"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd mlout
+          git init -q -b ml-model
+          git config user.name "himoyachi-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "AI modeli: ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ml-model
