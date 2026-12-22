@@ -60,6 +60,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -87,6 +88,7 @@ import uz.himoyachi.R
 import uz.himoyachi.core.AppProfile
 import uz.himoyachi.core.AppRisk
 import uz.himoyachi.core.AppRiskEngine
+import uz.himoyachi.core.OverallStatus
 import uz.himoyachi.core.DeviceCheck
 import uz.himoyachi.core.HardeningItem
 import uz.himoyachi.core.HardeningPlan
@@ -158,7 +160,20 @@ fun HimoyachiContent(state: UiState, vpnOn: Boolean, actions: ScreenActions, ini
                 Tab.entries.forEachIndexed { i, t ->
                     NavigationBarItem(
                         selected = tab == i, onClick = { tab = i },
-                        icon = { Icon(t.icon, null) }, label = { Text(t.title) },
+                        icon = {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Icon(t.icon, null)
+                                Spacer(Modifier.height(3.dp))
+                                // Tanlangan boʻlim ostida neon chiziq
+                                Box(Modifier.width(if (tab == i) 22.dp else 0.dp).height(2.dp).background(Hud.Cyan))
+                            }
+                        },
+                        label = { Text(t.title.uppercase(), style = MaterialTheme.typography.labelSmall) },
+                        colors = NavigationBarItemDefaults.colors(
+                            indicatorColor = Color.Transparent,
+                            selectedIconColor = Hud.Cyan, selectedTextColor = Hud.Cyan,
+                            unselectedIconColor = Hud.Ice.copy(alpha = 0.45f), unselectedTextColor = Hud.Ice.copy(alpha = 0.45f),
+                        ),
                     )
                 }
             }
@@ -236,7 +251,7 @@ private fun StatusHeader(state: UiState, vpnOn: Boolean, onScan: () -> Unit, onG
             Image(painterResource(R.drawable.ic_logo), null, Modifier.size(32.dp))
             Spacer(Modifier.width(10.dp))
             Column {
-                Text("HIMOYACHI", color = Color.White, style = MaterialTheme.typography.titleLarge)
+                GlitchText("HIMOYACHI", style = MaterialTheme.typography.titleLarge)
                 HudStatusDot(on = vpnOn || state.listenerEnabled)
             }
             Spacer(Modifier.weight(1f))
@@ -246,13 +261,26 @@ private fun StatusHeader(state: UiState, vpnOn: Boolean, onScan: () -> Unit, onG
         HudLabel("Tizim holati")
         Spacer(Modifier.height(4.dp))
         val busy = state.scanning || summary == null
-        ScoreRing(
-            score = if (busy) null else summary?.score,
-            color = if (busy) Brand.Teal else summary?.status.color(),
-            label = if (busy) "Tekshirilmoqda" else summary?.status?.labelUz.orEmpty(),
-        )
+        val alarm = !busy && summary?.status == OverallStatus.DANGER
+        val ringColor = if (busy) Brand.Teal else summary?.status.color()
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            DataRail(Modifier.weight(1f))
+            Box(contentAlignment = Alignment.Center) {
+                TargetLock(250.dp, if (alarm) Brand.Danger else Hud.Cyan, alarm)
+                ScoreRing(
+                    score = if (busy) null else summary?.score,
+                    color = ringColor,
+                    label = if (busy) "Tekshirilmoqda" else summary?.status?.labelUz.orEmpty(),
+                )
+            }
+            DataRail(Modifier.weight(1f), alignEnd = true)
+        }
+        if (alarm) {
+            Spacer(Modifier.height(6.dp))
+            AlarmBanner("Tahdid aniqlandi")
+        }
         Spacer(Modifier.height(8.dp))
-        Text(
+        TypewriterText(
             summary?.headlineUz ?: "Telefoningiz tekshirilmoqda…",
             color = Color.White, style = MaterialTheme.typography.titleMedium,
         )

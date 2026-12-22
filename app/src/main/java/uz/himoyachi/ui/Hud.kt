@@ -83,18 +83,6 @@ fun HudBackdrop(modifier: Modifier = Modifier, content: @Composable BoxScope.() 
     Box(
         modifier.fillMaxSize().drawBehind {
             drawRect(Brush.verticalGradient(listOf(Hud.Deep, Hud.Void, Color(0xFF01030A))))
-            val step = 28.dp.toPx()
-            var x = 0f
-            while (x < size.width) { drawLine(Hud.Grid, Offset(x, 0f), Offset(x, size.height), 1f); x += step }
-            var y = 0f
-            while (y < size.height) { drawLine(Hud.Grid, Offset(0f, y), Offset(size.width, y), 1f); y += step }
-            // Toʻr kesishmalaridagi nuqtalar
-            x = 0f
-            while (x < size.width) {
-                y = 0f
-                while (y < size.height) { drawCircle(Hud.Cyan.copy(alpha = 0.10f), 1.2f, Offset(x, y)); y += step * 4 }
-                x += step * 4
-            }
             val sy = scan * size.height
             drawRect(
                 Brush.verticalGradient(listOf(Color.Transparent, Hud.Cyan.copy(alpha = 0.05f), Color.Transparent), sy - 80f, sy + 80f),
@@ -103,8 +91,11 @@ fun HudBackdrop(modifier: Modifier = Modifier, content: @Composable BoxScope.() 
             // Chetlarni qorongʻilatish (vinyetka)
             drawRect(Brush.radialGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f)), center, size.maxDimension * 0.75f))
         },
-        content = content,
-    )
+    ) {
+        HexGridLayer()
+        ParticleLayer()
+        content()
+    }
 }
 
 /** Qirqilgan burchakli kontur + burchak qavslari — barcha panellar uchun. */
@@ -116,10 +107,16 @@ fun Modifier.hudFrame(accent: Color = Hud.Cyan, cut: Dp = 12.dp, brackets: Boole
     val outline = Path().apply {
         moveTo(c, 0f); lineTo(w, 0f); lineTo(w, h - c); lineTo(w - c, h); lineTo(0f, h); lineTo(0f, c); close()
     }
-    drawPath(outline, accent.copy(alpha = 0.35f), style = Stroke(1.dp.toPx()))
+    drawPath(outline, accent.copy(alpha = 0.06f), style = Stroke(6.dp.toPx()))
+    drawPath(outline, accent.copy(alpha = 0.12f), style = Stroke(3.dp.toPx()))
+    drawPath(outline, accent.copy(alpha = 0.45f), style = Stroke(1.dp.toPx()))
     if (brackets) {
         val b = 14.dp.toPx()
         val s = Stroke(2.dp.toPx(), cap = StrokeCap.Square)
+        // yorqin qavslar ostida yumshoq nur
+        listOf(Offset(0f, c) to Offset(c, 0f), Offset(w - c, h) to Offset(w, h - c)).forEach { (a, z) ->
+            drawLine(accent.copy(alpha = 0.25f), a, z, s.width * 4)
+        }
         // chap-yuqori qirqim ustidagi yorqin chiziq va oʻng-yuqori, chap-past qavslar
         drawLine(accent, Offset(0f, c), Offset(c, 0f), s.width)
         drawLine(accent, Offset(w - b, 0f), Offset(w, 0f), s.width)
