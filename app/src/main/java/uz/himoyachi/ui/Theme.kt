@@ -1,66 +1,73 @@
 package uz.himoyachi.ui
 
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import uz.himoyachi.core.OverallStatus
 import uz.himoyachi.core.RiskLevel
 import uz.himoyachi.core.TextVerdict
 
 /** Himoyachi brend ranglari: ikonkadagi toʻq koʻk, firuza va naqsh rangi. */
 object Brand {
-    val Navy = Color(0xFF0B2447)
-    val DeepTeal = Color(0xFF0E6B73)
-    val Teal = Color(0xFF14B8A6)
-    val Safe = Color(0xFF12A150)
-    val Warning = Color(0xFFE38B06)
-    val Danger = Color(0xFFE5484D)
+    val Navy = Color(0xFF02060F)
+    val DeepTeal = Color(0xFF00838F)
+    val Teal = Color(0xFF00E5FF)
+    val Safe = Color(0xFF1DF2A4)
+    val Warning = Color(0xFFFFB224)
+    val Danger = Color(0xFFFF3D63)
 
-    val headerGradient = Brush.linearGradient(listOf(Navy, DeepTeal))
+    /** Sarlavha fonlari: deyarli shaffof, toʻr koʻrinib tursin. */
+    val headerGradient = Brush.verticalGradient(listOf(Color(0x3300E5FF), Color(0x0800E5FF)))
 }
 
-private val LightColors = lightColorScheme(
-    primary = Brand.DeepTeal,
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFCCF2EC),
-    onPrimaryContainer = Color(0xFF00201C),
-    secondary = Brand.Navy,
-    onSecondary = Color.White,
-    // Menyu indikatori, tanlangan filtr va chiziqlar fonida ishlatiladi (aks holda standart binafsha)
-    secondaryContainer = Color(0xFFCCF2EC),
-    onSecondaryContainer = Color(0xFF00201C),
-    background = Color(0xFFF4F7FA),
-    surface = Color.White,
-    surfaceVariant = Color(0xFFEAF0F4),
-    onSurfaceVariant = Color(0xFF4A5868),
-    surfaceContainer = Color(0xFFF0F4F7),
-    outlineVariant = Color(0xFFD5DDE4),
+/** Kinodagi pult kabi — ilova doim qorongʻi "HUD" rejimida (kunduzgi rejim yoʻq, bu dizayn qarori). */
+private val HudColors = darkColorScheme(
+    primary = Hud.Cyan,
+    onPrimary = Hud.Void,
+    primaryContainer = Color(0xFF003A44),
+    onPrimaryContainer = Hud.Ice,
+    secondary = Hud.Ice,
+    onSecondary = Hud.Void,
+    secondaryContainer = Color(0x3300E5FF),
+    onSecondaryContainer = Hud.Ice,
+    tertiary = Brand.Safe,
+    background = Hud.Void,
+    onBackground = Color(0xFFE6FBFF),
+    surface = Hud.Panel,
+    onSurface = Color(0xFFE6FBFF),
+    surfaceVariant = Color(0xFF0D2240),
+    onSurfaceVariant = Color(0xFF8FB3C4),
+    surfaceContainer = Color(0xF2061226),
+    surfaceContainerHigh = Color(0xFF0A1A33),
+    surfaceContainerHighest = Color(0xFF0D2240),
+    outline = Color(0x8800E5FF),
+    outlineVariant = Color(0x3300E5FF),
+    error = Brand.Danger,
 )
 
-private val DarkColors = darkColorScheme(
-    primary = Brand.Teal,
-    onPrimary = Color(0xFF00201C),
-    primaryContainer = Color(0xFF0E4F55),
-    onPrimaryContainer = Color(0xFFCCF2EC),
-    secondary = Color(0xFF9FB8D9),
-    secondaryContainer = Color(0xFF0E4F55),
-    onSecondaryContainer = Color(0xFFCCF2EC),
-    background = Color(0xFF08111F),
-    surface = Color(0xFF0F1B2D),
-    surfaceVariant = Color(0xFF1A2940),
-    onSurfaceVariant = Color(0xFFA9B6C6),
-    surfaceContainer = Color(0xFF13213A),
-    outlineVariant = Color(0xFF2A3A52),
-)
+private val HudType = Typography().let { t ->
+    fun TextStyle.mono(spacing: Float = 1f) = copy(fontFamily = FontFamily.Monospace, letterSpacing = spacing.sp)
+    t.copy(
+        headlineSmall = t.headlineSmall.mono(0f),
+        titleLarge = t.titleLarge.mono(3f).copy(fontWeight = FontWeight.Bold),
+        titleMedium = t.titleMedium.mono(0.5f),
+        labelLarge = t.labelLarge.mono(1f),
+        labelMedium = t.labelMedium.mono(1f),
+        labelSmall = t.labelSmall.mono(1.2f),
+    )
+}
 
 @Composable
 fun HimoyachiTheme(
@@ -68,14 +75,16 @@ fun HimoyachiTheme(
     content: @Composable () -> Unit,
 ) = CompositionLocalProvider(LocalCyrillic provides cyrillic) {
     MaterialTheme(
-        colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors,
+        colorScheme = HudColors,
+        typography = HudType,
+        // Qirqilgan burchaklar — ilmiy-fantastik pult uslubi
         shapes = Shapes(
-            small = RoundedCornerShape(10.dp),
-            medium = RoundedCornerShape(16.dp),
-            large = RoundedCornerShape(24.dp),
+            extraSmall = CutCornerShape(4.dp),
+            small = CutCornerShape(6.dp),
+            medium = CutCornerShape(topStart = 12.dp, bottomEnd = 12.dp),
+            large = CutCornerShape(topStart = 20.dp, bottomEnd = 20.dp),
         ),
-        content = content,
-    )
+    ) { HudBackdrop { content() } }
 }
 
 fun OverallStatus?.color(): Color = when (this) {

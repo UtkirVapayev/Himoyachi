@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessibilityNew
@@ -81,6 +82,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import uz.himoyachi.R
 import uz.himoyachi.core.AppProfile
 import uz.himoyachi.core.AppRisk
@@ -149,9 +151,9 @@ fun HimoyachiContent(state: UiState, vpnOn: Boolean, actions: ScreenActions, ini
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = Color.Transparent,
         bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+            NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.hudFrame(cut = 0.dp, brackets = false)) {
                 Tab.entries.forEachIndexed { i, t ->
                     NavigationBarItem(
                         selected = tab == i, onClick = { tab = i },
@@ -224,7 +226,6 @@ private fun StatusHeader(state: UiState, vpnOn: Boolean, onScan: () -> Unit, onG
     val summary = state.summary
     Column(
         Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
             .background(Brand.headerGradient)
             .statusBarsPadding()
             .padding(horizontal = 20.dp, vertical = 16.dp),
@@ -233,11 +234,16 @@ private fun StatusHeader(state: UiState, vpnOn: Boolean, onScan: () -> Unit, onG
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Image(painterResource(R.drawable.ic_logo), null, Modifier.size(32.dp))
             Spacer(Modifier.width(10.dp))
-            Text("Himoyachi", color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Column {
+                Text("HIMOYACHI", color = Color.White, style = MaterialTheme.typography.titleLarge)
+                HudStatusDot(on = vpnOn || state.listenerEnabled)
+            }
             Spacer(Modifier.weight(1f))
             ScriptToggle()
         }
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(12.dp))
+        HudLabel("Tizim holati")
+        Spacer(Modifier.height(4.dp))
         val busy = state.scanning || summary == null
         ScoreRing(
             score = if (busy) null else summary?.score,
@@ -261,8 +267,10 @@ private fun StatusHeader(state: UiState, vpnOn: Boolean, onScan: () -> Unit, onG
         Spacer(Modifier.height(16.dp))
         Button(
             onClick = onScan, enabled = !state.scanning,
-            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Brand.Navy),
-        ) { Text(if (state.scanning) "Tekshirilmoqda…" else "Qayta tekshirish", fontWeight = FontWeight.SemiBold) }
+            shape = MaterialTheme.shapes.small,
+            modifier = Modifier.hudFrame(Hud.Cyan, 6.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Hud.Cyan.copy(alpha = 0.16f), contentColor = Hud.Cyan),
+        ) { Text(if (state.scanning) "Skanerlanmoqda…" else "▶  Qayta skanerlash", fontWeight = FontWeight.Bold, fontFamily = Hud.Mono, letterSpacing = 1.sp) }
     }
 }
 
@@ -271,18 +279,18 @@ private fun StatusHeader(state: UiState, vpnOn: Boolean, onScan: () -> Unit, onG
 private fun ScriptToggle() {
     val context = LocalContext.current
     val cyr = LocalCyrillic.current
-    Row(Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.12f)).padding(3.dp)) {
+    Row(Modifier.clip(CutCornerShape(6.dp)).background(Hud.Cyan.copy(alpha = 0.10f)).hudFrame(Hud.Cyan, 6.dp, brackets = false).padding(3.dp)) {
         listOf(false to "Lotin", true to "Кирилл").forEach { (value, label) ->
             val selected = cyr == value
             Box(
-                Modifier.clip(RoundedCornerShape(50))
-                    .background(if (selected) Color.White else Color.Transparent)
+                Modifier.clip(CutCornerShape(5.dp))
+                    .background(if (selected) Hud.Cyan else Color.Transparent)
                     .clickable { ScriptPrefs.set(context, value) }
                     .padding(horizontal = 12.dp, vertical = 6.dp),
             ) {
                 // Nomlar har doim oʻz yozuvida koʻrinsin — oʻgirilmaydi
                 androidx.compose.material3.Text(
-                    label, color = if (selected) Brand.Navy else Color.White,
+                    label, color = if (selected) Hud.Void else Hud.Ice,
                     style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold,
                 )
             }
@@ -293,11 +301,12 @@ private fun ScriptToggle() {
 @Composable
 private fun StatusChip(label: String, on: Boolean, showState: Boolean = true, onClick: () -> Unit) {
     Row(
-        Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.12f)).clickable(onClick = onClick)
+        Modifier.clip(CutCornerShape(6.dp)).background((if (on) Hud.Cyan else Color.White).copy(alpha = 0.08f))
+            .hudFrame(if (on) Hud.Cyan else Color.White.copy(alpha = 0.4f), 6.dp, brackets = false).clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(8.dp).clip(RoundedCornerShape(50)).background(if (on) Brand.Teal else Color.White.copy(alpha = 0.4f)))
+        Box(Modifier.size(7.dp).background(if (on) Hud.Cyan else Color.White.copy(alpha = 0.4f)))
         Spacer(Modifier.width(8.dp))
         Text(if (showState) "$label: ${if (on) "yoqilgan" else "oʻchiq"}" else label, color = Color.White, style = MaterialTheme.typography.labelLarge)
     }
@@ -305,10 +314,10 @@ private fun StatusChip(label: String, on: Boolean, showState: Boolean = true, on
 
 @Composable
 private fun StatTile(label: String, value: String, color: Color, modifier: Modifier, onClick: () -> Unit) {
-    Card(modifier.clickable(onClick = onClick), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+    HudCard(modifier.clickable(onClick = onClick), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), accent = color) {
         Column(Modifier.padding(14.dp)) {
-            Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = color)
-            Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            Text(value.padStart(2, '0'), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = color)
         }
     }
 }
@@ -316,7 +325,7 @@ private fun StatTile(label: String, value: String, color: Color, modifier: Modif
 @Composable
 private fun FailingCheckCard(check: DeviceCheck, onFix: () -> Unit, modifier: Modifier) {
     val tint = if (check.weight >= 20) Brand.Danger else Brand.Warning
-    Card(modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+    HudCard(modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Row(Modifier.padding(14.dp)) {
             IconBadge(Icons.Filled.Warning, tint, 40.dp)
             Spacer(Modifier.width(12.dp))
@@ -352,7 +361,7 @@ private fun AppsTab(apps: List<AppRisk>, onOpen: (Intent) -> Unit) {
             }
         }
         if (visible.isEmpty()) item {
-            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Brand.Safe.copy(alpha = 0.1f))) {
+            HudCard(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Brand.Safe.copy(alpha = 0.1f))) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.CheckCircle, null, tint = Brand.Safe)
                     Spacer(Modifier.width(12.dp))
@@ -368,9 +377,10 @@ private fun AppsTab(apps: List<AppRisk>, onOpen: (Intent) -> Unit) {
 private fun AppRow(risk: AppRisk, onOpen: (Intent) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     val color = risk.level.color()
-    Card(
+    HudCard(
         Modifier.fillMaxWidth().clickable { expanded = !expanded },
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        accent = if (risk.level >= RiskLevel.MEDIUM) color else Hud.Cyan,
     ) {
         Row(Modifier.padding(12.dp)) {
             Box(Modifier.width(4.dp).height(40.dp).clip(RoundedCornerShape(2.dp)).background(color))
@@ -491,7 +501,7 @@ private fun PrivacyGroupCard(group: PrivacyGroup, apps: List<AppProfile>, onOpen
         group.sensitive -> Brand.Warning
         else -> MaterialTheme.colorScheme.primary
     }
-    Card(
+    HudCard(
         Modifier.fillMaxWidth().clickable(enabled = apps.isNotEmpty()) { expanded = !expanded },
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
@@ -627,7 +637,7 @@ private fun ProtectionTab(
             )
         }
         item {
-            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            HudCard(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconBadge(Icons.Filled.Search, MaterialTheme.colorScheme.primary, 40.dp)
@@ -673,7 +683,7 @@ private fun ProtectionCard(
     footer: String?,
     action: @Composable () -> Unit,
 ) {
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+    HudCard(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconBadge(icon, if (on) Brand.Safe else MaterialTheme.colorScheme.onSurfaceVariant, 40.dp)
@@ -699,7 +709,7 @@ private fun HardeningCard(plan: HardeningPlan, onDo: (HardeningStep) -> Unit) {
         plan.percent >= 60 -> Brand.Warning
         else -> Brand.Danger
     }
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+    HudCard(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(Modifier.padding(16.dp)) {
             Row(Modifier.fillMaxWidth().clickable { expanded = !expanded }, verticalAlignment = Alignment.CenterVertically) {
                 IconBadge(Icons.Filled.Shield, color, 40.dp)
@@ -766,7 +776,7 @@ private fun WifiCard(state: UiState, onOpen: (Intent) -> Unit) {
         WifiVerdict.CAUTION -> Brand.Warning
         WifiVerdict.UNSAFE -> Brand.Danger
     }
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+    HudCard(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconBadge(Icons.Filled.Wifi, color, 40.dp)

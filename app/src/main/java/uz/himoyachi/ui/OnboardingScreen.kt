@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -134,10 +135,9 @@ fun OnboardingScreen(
     val last = index >= pages.lastIndex
     fun next() { if (last) onFinish() else index++ }
 
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Column(Modifier.fillMaxSize()) {
         Box(
             Modifier.fillMaxWidth().weight(0.42f)
-                .clip(RoundedCornerShape(bottomStart = 40.dp, bottomEnd = 40.dp))
                 .background(Brand.headerGradient)
                 .statusBarsPadding(),
             contentAlignment = Alignment.Center,
@@ -146,10 +146,13 @@ fun OnboardingScreen(
             AnimatedContent(index to page.done, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "icon") { (i, _) ->
                 val p = pages[i.coerceIn(0, pages.lastIndex)]
                 if (p.icon == null) {
-                    Image(painterResource(R.drawable.ic_logo), null, Modifier.size(120.dp))
+                    Box(contentAlignment = Alignment.Center) {
+                        ScoreRing(score = null, color = Hud.Cyan, label = "", size = 200.dp)
+                        Image(painterResource(R.drawable.ic_logo), null, Modifier.size(84.dp))
+                    }
                 } else {
-                    Box(Modifier.size(120.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
-                        Icon(if (p.done) Icons.Filled.CheckCircle else p.icon, null, tint = Color.White, modifier = Modifier.size(60.dp))
+                    Box(Modifier.size(120.dp).clip(CutCornerShape(24.dp)).background(Hud.Cyan.copy(alpha = 0.10f)).hudFrame(if (p.done) Brand.Safe else Hud.Cyan, 24.dp), contentAlignment = Alignment.Center) {
+                        Icon(if (p.done) Icons.Filled.CheckCircle else p.icon, null, tint = if (p.done) Brand.Safe else Hud.Cyan, modifier = Modifier.size(60.dp))
                     }
                 }
             }

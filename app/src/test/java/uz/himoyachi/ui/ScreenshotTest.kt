@@ -77,6 +77,8 @@ class ScreenshotTest {
 
     @Test fun apkXavfliKirill() = shot("13_apk_xavfli_kirill", cyrillic = true) { ApkCheckScreen(Demo.dangerousApk, onClose = {}) }
 
+    @Test fun ishgaTushish() = shot("14_ishga_tushish") { HudBootSequence(onDone = {}) }
+
     @Test fun apkXavfsiz() = shot("10_apk_xavfsiz") { ApkCheckScreen(Demo.safeApk, onClose = {}) }
 }
 

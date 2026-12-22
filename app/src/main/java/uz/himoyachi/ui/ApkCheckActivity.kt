@@ -41,6 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -87,7 +88,7 @@ class ApkCheckActivity : ComponentActivity() {
 @Composable
 internal fun ApkCheckScreen(report: ApkInspector.Report?, onClose: () -> Unit) {
     if (report == null) {
-        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 CircularProgressIndicator()
                 Spacer(Modifier.height(16.dp))
@@ -101,7 +102,7 @@ internal fun ApkCheckScreen(report: ApkInspector.Report?, onClose: () -> Unit) {
 
 @Composable
 private fun ApkReport(report: ApkInspector.Report, onClose: () -> Unit) {
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Column(Modifier.fillMaxSize()) {
         val risk = report.risk
         val level = risk?.level
         val dangerous = level != null && level >= RiskLevel.HIGH
@@ -127,7 +128,7 @@ private fun ApkReport(report: ApkInspector.Report, onClose: () -> Unit) {
         }
 
         Column(
-            Modifier.fillMaxWidth().background(color).statusBarsPadding().padding(24.dp),
+            Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(color.copy(alpha = 0.35f), color.copy(alpha = 0.05f)))).hudFrame(color, 0.dp).statusBarsPadding().padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Icon(icon, null, tint = Color.White, modifier = Modifier.size(56.dp))
@@ -139,7 +140,7 @@ private fun ApkReport(report: ApkInspector.Report, onClose: () -> Unit) {
 
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                HudCard(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         report.icon?.let {
                             Image(it.asImageBitmap(), null, Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)))
