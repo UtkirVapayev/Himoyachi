@@ -38,7 +38,9 @@ class ScreenshotTest {
 
     private fun shot(name: String, cyrillic: Boolean = false, content: @androidx.compose.runtime.Composable () -> Unit) {
         compose.setContent { HimoyachiTheme(cyrillic = cyrillic) { content() } }
-        compose.waitForIdle()
+        // Cheksiz radar animatsiyasi bor: soatni qoʻlda suramiz, bal halqasi toʻlsin
+        compose.mainClock.autoAdvance = false
+        compose.mainClock.advanceTimeBy(2000)
         compose.onRoot().captureRoboImage("build/outputs/roborazzi/$name.png")
     }
 
@@ -76,6 +78,8 @@ class ScreenshotTest {
     }
 
     @Test fun apkXavfliKirill() = shot("13_apk_xavfli_kirill", cyrillic = true) { ApkCheckScreen(Demo.dangerousApk, onClose = {}) }
+
+    @Test fun ishgaTushish() = shot("14_ishga_tushish") { HudBootSequence(onDone = {}) }
 
     @Test fun apkXavfsiz() = shot("10_apk_xavfsiz") { ApkCheckScreen(Demo.safeApk, onClose = {}) }
 }

@@ -11,6 +11,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -68,6 +69,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             HimoyachiTheme {
+                var booted by rememberSaveable { mutableStateOf(bootShown) }
+                if (!booted) {
+                    HudBootSequence { bootShown = true; booted = true }
+                    return@HimoyachiTheme
+                }
                 var onboarded by remember { mutableStateOf(prefs.getBoolean(KEY_ONBOARDED, false)) }
                 if (!onboarded) {
                     val state by vm.state.collectAsState()
@@ -106,6 +112,8 @@ class MainActivity : ComponentActivity() {
 
     private companion object {
         const val KEY_ONBOARDED = "onboarded"
+        /** Jarayon davomida bir marta: ekranni burganda yoki qaytib kelganda qayta koʻrsatilmaydi. */
+        @Volatile var bootShown = false
     }
 
     private fun startVpn() {

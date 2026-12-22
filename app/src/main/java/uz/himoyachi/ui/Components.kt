@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Android
@@ -41,31 +42,6 @@ import androidx.core.graphics.drawable.toBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Xavfsizlik balini koʻrsatuvchi animatsiyali halqa. */
-@Composable
-fun ScoreRing(score: Int?, color: Color, label: String, modifier: Modifier = Modifier, size: Dp = 176.dp) {
-    val progress = remember { Animatable(0f) }
-    LaunchedEffect(score) {
-        progress.animateTo((score ?: 0) / 100f, tween(900, easing = FastOutSlowInEasing))
-    }
-    Box(modifier.size(size), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(size)) {
-            val stroke = 14.dp.toPx()
-            val inset = stroke / 2
-            val arcSize = Size(this.size.width - stroke, this.size.height - stroke)
-            drawArc(Color.White.copy(alpha = 0.14f), 135f, 270f, false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
-            drawArc(color, 135f, 270f * progress.value, false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
-        }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                score?.let { (progress.value * 100).toInt().toString() } ?: "…",
-                fontSize = 52.sp, fontWeight = FontWeight.Bold, color = Color.White,
-            )
-            Text(label, color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.labelLarge)
-        }
-    }
-}
-
 /** Ilovaning haqiqiy ikonkasi (fon oqimida yuklanadi). */
 @Composable
 fun AppIcon(packageName: String, size: Dp = 40.dp) {
@@ -94,24 +70,21 @@ fun AppIcon(packageName: String, size: Dp = 40.dp) {
 @Composable
 fun Pill(text: String, color: Color, modifier: Modifier = Modifier) {
     Box(
-        modifier.clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.14f)).padding(horizontal = 10.dp, vertical = 4.dp),
+        modifier.clip(CutCornerShape(6.dp)).background(color.copy(alpha = 0.14f)).padding(horizontal = 10.dp, vertical = 4.dp),
     ) {
-        Text(text, color = color, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+        Text(text.uppercase(), color = color, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
     }
 }
 
 /** Dumaloq fonli ikonka — kartalar boshida. */
 @Composable
 fun IconBadge(icon: ImageVector, tint: Color, size: Dp = 44.dp) {
-    Box(Modifier.size(size).clip(CircleShape).background(tint.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(size).clip(CutCornerShape(size / 4)).background(tint.copy(alpha = 0.14f)).hudFrame(tint, size / 4, brackets = false), contentAlignment = Alignment.Center) {
         Icon(icon, null, tint = tint, modifier = Modifier.size(size * 0.52f))
     }
 }
 
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
-        modifier = modifier.padding(top = 8.dp, bottom = 4.dp),
-    )
+    HudLabel(text, modifier.padding(top = 10.dp, bottom = 4.dp))
 }
