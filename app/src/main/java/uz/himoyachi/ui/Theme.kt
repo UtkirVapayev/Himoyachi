@@ -1,6 +1,7 @@
 package uz.himoyachi.ui
 
 import androidx.compose.foundation.shape.CutCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
@@ -63,7 +64,7 @@ private val HudType = Typography().let { t ->
         headlineSmall = t.headlineSmall.mono(0f),
         titleLarge = t.titleLarge.mono(3f).copy(fontWeight = FontWeight.Bold),
         titleMedium = t.titleMedium.mono(0.5f),
-        labelLarge = t.labelLarge.mono(1f),
+        labelLarge = t.labelLarge.mono(0f),
         labelMedium = t.labelMedium.mono(1f),
         labelSmall = t.labelSmall.mono(1.2f),
     )
@@ -84,7 +85,10 @@ fun HimoyachiTheme(
             medium = CutCornerShape(topStart = 12.dp, bottomEnd = 12.dp),
             large = CutCornerShape(topStart = 20.dp, bottomEnd = 20.dp),
         ),
-    ) { HudBackdrop { content() } }
+    ) {
+        // Shaffof fonli Scaffold oʻz matn rangini bermaydi — standart qora boʻlib qolmasin
+        CompositionLocalProvider(LocalContentColor provides HudColors.onBackground) { HudBackdrop { content() } }
+    }
 }
 
 fun OverallStatus?.color(): Color = when (this) {

@@ -152,6 +152,7 @@ fun HimoyachiContent(state: UiState, vpnOn: Boolean, actions: ScreenActions, ini
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onBackground,
         bottomBar = {
             NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.hudFrame(cut = 0.dp, brackets = false)) {
                 Tab.entries.forEachIndexed { i, t ->
@@ -308,7 +309,7 @@ private fun StatusChip(label: String, on: Boolean, showState: Boolean = true, on
     ) {
         Box(Modifier.size(7.dp).background(if (on) Hud.Cyan else Color.White.copy(alpha = 0.4f)))
         Spacer(Modifier.width(8.dp))
-        Text(if (showState) "$label: ${if (on) "yoqilgan" else "oʻchiq"}" else label, color = Color.White, style = MaterialTheme.typography.labelLarge)
+        Text(if (showState) "$label: ${if (on) "yoqilgan" else "oʻchiq"}" else label, color = Color.White, style = MaterialTheme.typography.labelMedium)
     }
 }
 
@@ -350,7 +351,7 @@ private fun AppsTab(apps: List<AppRisk>, onOpen: (Intent) -> Unit) {
 
     LazyColumn(Modifier.statusBarsPadding(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
-            Text("Ilovalar", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text("ILOVALAR", style = MaterialTheme.typography.titleLarge, color = Hud.Cyan)
             Text(
                 "Har bir ilova xavf belgilariga tekshirildi. Bosib, sababini koʻring.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -477,7 +478,7 @@ private fun PrivacyGroup.settingsIntent(): Intent? = when (this) {
 private fun PrivacyTab(privacy: Map<PrivacyGroup, List<AppProfile>>, onOpen: (Intent) -> Unit) {
     LazyColumn(Modifier.statusBarsPadding(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
-            Text("Maxfiylik", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text("MAXFIYLIK", style = MaterialTheme.typography.titleLarge, color = Hud.Cyan)
             Text(
                 "Qaysi ilova nimaga ruxsat olgan. Tanimagan ilovangiz boʻlsa, ruxsatini oling yoki oʻchiring.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -553,7 +554,7 @@ private fun ProtectionTab(
 
     LazyColumn(Modifier.statusBarsPadding(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Text("Himoya", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text("HIMOYA", style = MaterialTheme.typography.titleLarge, color = Hud.Cyan)
             Text(
                 "Doimiy ishlaydigan himoya qatlamlari.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,

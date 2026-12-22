@@ -38,7 +38,9 @@ class ScreenshotTest {
 
     private fun shot(name: String, cyrillic: Boolean = false, content: @androidx.compose.runtime.Composable () -> Unit) {
         compose.setContent { HimoyachiTheme(cyrillic = cyrillic) { content() } }
-        compose.waitForIdle()
+        // Cheksiz radar animatsiyasi bor: soatni qoʻlda suramiz, bal halqasi toʻlsin
+        compose.mainClock.autoAdvance = false
+        compose.mainClock.advanceTimeBy(2000)
         compose.onRoot().captureRoboImage("build/outputs/roborazzi/$name.png")
     }
 
