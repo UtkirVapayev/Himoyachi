@@ -242,6 +242,8 @@ private fun StatusTab(state: UiState, vpnOn: Boolean, onScan: () -> Unit, onFix:
 @Composable
 private fun StatusHeader(state: UiState, vpnOn: Boolean, onScan: () -> Unit, onGoTo: (Tab) -> Unit) {
     val summary = state.summary
+    // Tor ekranda (yoki katta shriftda) yon maʼlumot oqimi yashiriladi, radar va sarlavha kichrayadi
+    val wide = LocalConfiguration.current.screenWidthDp >= 400 && LocalDensity.current.fontScale <= 1.15f
     Column(
         Modifier.fillMaxWidth()
             .background(Brand.headerGradient)
@@ -253,7 +255,7 @@ private fun StatusHeader(state: UiState, vpnOn: Boolean, onScan: () -> Unit, onG
             Image(painterResource(R.drawable.ic_logo), null, Modifier.size(32.dp))
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                GlitchText("HIMOYACHI", style = MaterialTheme.typography.titleLarge)
+                GlitchText("HIMOYACHI", style = MaterialTheme.typography.titleLarge.let { if (wide) it else it.copy(fontSize = 17.sp, letterSpacing = 1.sp) })
                 HudStatusDot(on = vpnOn || state.listenerEnabled)
             }
             ScriptToggle()
@@ -264,8 +266,6 @@ private fun StatusHeader(state: UiState, vpnOn: Boolean, onScan: () -> Unit, onG
         val busy = state.scanning || summary == null
         val alarm = !busy && summary?.status == OverallStatus.DANGER
         val ringColor = if (busy) Brand.Teal else summary?.status.color()
-        // Tor ekranda (yoki katta shriftda) yon maʼlumot oqimi yashiriladi, radar kichrayadi
-        val wide = LocalConfiguration.current.screenWidthDp >= 400 && LocalDensity.current.fontScale <= 1.15f
         val ring = if (wide) 220.dp else 184.dp
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
             if (wide) DataRail(Modifier.weight(1f))
@@ -290,9 +290,14 @@ private fun StatusHeader(state: UiState, vpnOn: Boolean, onScan: () -> Unit, onG
             color = Color.White, style = MaterialTheme.typography.titleMedium,
         )
         Spacer(Modifier.height(14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val chips: @Composable () -> Unit = {
             StatusChip("Veb himoya", vpnOn) { onGoTo(Tab.PROTECTION) }
             StatusChip("Xabarlar", state.listenerEnabled) { onGoTo(Tab.PROTECTION) }
+        }
+        if (wide) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { chips() }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) { chips() }
         }
         state.hardening?.let { p ->
             Spacer(Modifier.height(8.dp))
@@ -342,7 +347,7 @@ private fun StatusChip(label: String, on: Boolean, showState: Boolean = true, on
     ) {
         Box(Modifier.size(7.dp).background(if (on) Hud.Cyan else Color.White.copy(alpha = 0.4f)))
         Spacer(Modifier.width(8.dp))
-        Text(if (showState) "$label: ${if (on) "yoqilgan" else "oʻchiq"}" else label, color = Color.White, style = MaterialTheme.typography.labelMedium)
+        Text(if (showState) "$label: ${if (on) "yoqilgan" else "oʻchiq"}" else label, color = Color.White, style = MaterialTheme.typography.labelMedium, letterSpacing = 0.sp, maxLines = 1)
     }
 }
 
