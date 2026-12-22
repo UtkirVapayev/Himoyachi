@@ -63,7 +63,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -78,6 +77,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -234,6 +234,8 @@ private fun StatusHeader(state: UiState, vpnOn: Boolean, onScan: () -> Unit, onG
             Image(painterResource(R.drawable.ic_logo), null, Modifier.size(32.dp))
             Spacer(Modifier.width(10.dp))
             Text("Himoyachi", color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.weight(1f))
+            ScriptToggle()
         }
         Spacer(Modifier.height(20.dp))
         val busy = state.scanning || summary == null
@@ -261,6 +263,30 @@ private fun StatusHeader(state: UiState, vpnOn: Boolean, onScan: () -> Unit, onG
             onClick = onScan, enabled = !state.scanning,
             colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Brand.Navy),
         ) { Text(if (state.scanning) "Tekshirilmoqda…" else "Qayta tekshirish", fontWeight = FontWeight.SemiBold) }
+    }
+}
+
+/** "Lotin | Кирилл" — yozuvni bir bosishda almashtirish (katta yoshdagilar uchun muhim). */
+@Composable
+private fun ScriptToggle() {
+    val context = LocalContext.current
+    val cyr = LocalCyrillic.current
+    Row(Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.12f)).padding(3.dp)) {
+        listOf(false to "Lotin", true to "Кирилл").forEach { (value, label) ->
+            val selected = cyr == value
+            Box(
+                Modifier.clip(RoundedCornerShape(50))
+                    .background(if (selected) Color.White else Color.Transparent)
+                    .clickable { ScriptPrefs.set(context, value) }
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+            ) {
+                // Nomlar har doim oʻz yozuvida koʻrinsin — oʻgirilmaydi
+                androidx.compose.material3.Text(
+                    label, color = if (selected) Brand.Navy else Color.White,
+                    style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold,
+                )
+            }
+        }
     }
 }
 

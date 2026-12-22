@@ -17,6 +17,7 @@ import uz.himoyachi.core.TextAnalysis
 import uz.himoyachi.core.TextVerdict
 import uz.himoyachi.core.WifiAssessment
 import uz.himoyachi.ui.MainActivity
+import uz.himoyachi.ui.tr
 
 /** Barcha ogohlantirishlar: har birida "nima boʻldi" va "nima qilish kerak". */
 object Alerts {
@@ -38,8 +39,8 @@ object Alerts {
 
     fun vpnNotification(context: Context) = NotificationCompat.Builder(context, CH_PROTECTION)
         .setSmallIcon(R.drawable.ic_shield)
-        .setContentTitle("Veb himoya yoqilgan")
-        .setContentText("Fishing saytlar avtomatik toʻsib qoʻyiladi")
+        .title("Veb himoya yoqilgan")
+        .text("Fishing saytlar avtomatik toʻsib qoʻyiladi")
         .setContentIntent(openApp(context))
         .setOngoing(true)
         .build()
@@ -57,9 +58,9 @@ object Alerts {
             context, pkg.hashCode(),
             NotificationCompat.Builder(context, CH_THREATS)
                 .setSmallIcon(R.drawable.ic_shield)
-                .setContentTitle("${risk.level.labelUz}: ${risk.profile.label}")
-                .setContentText(reason)
-                .setStyle(NotificationCompat.BigTextStyle().bigText("$reason\n\nAgar bu ilovani oʻzingiz oʻrnatmagan boʻlsangiz, uni oʻchiring."))
+                .title("${risk.level.labelUz}: ${risk.profile.label}")
+                .text(reason)
+                .setStyle(NotificationCompat.BigTextStyle().big("$reason\n\nAgar bu ilovani oʻzingiz oʻrnatmagan boʻlsangiz, uni oʻchiring."))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setContentIntent(openApp(context))
                 .addAction(0, "Oʻchirish", uninstall)
@@ -72,9 +73,9 @@ object Alerts {
         context, ID_WIFI,
         NotificationCompat.Builder(context, CH_THREATS)
             .setSmallIcon(R.drawable.ic_shield)
-            .setContentTitle("Xavfli Wi-Fi tarmogʻi")
-            .setContentText(a.reasonsUz.firstOrNull())
-            .setStyle(NotificationCompat.BigTextStyle().bigText((a.reasonsUz + a.adviceUz).joinToString("\n\n")))
+            .title("Xavfli Wi-Fi tarmogʻi")
+            .text(a.reasonsUz.firstOrNull())
+            .setStyle(NotificationCompat.BigTextStyle().big((a.reasonsUz + a.adviceUz).joinToString("\n\n")))
             .setContentIntent(openApp(context))
             .setAutoCancel(true)
             .build(),
@@ -88,17 +89,17 @@ object Alerts {
     private fun stalkerware(context: Context, risk: AppRisk) {
         val generic = NotificationCompat.Builder(context, CH_THREATS)
             .setSmallIcon(R.drawable.ic_shield)
-            .setContentTitle("Himoyachi: muhim xavfsizlik ogohlantirishi")
-            .setContentText("Batafsil koʻrish uchun ilovani oching")
+            .title("Himoyachi: muhim xavfsizlik ogohlantirishi")
+            .text("Batafsil koʻrish uchun ilovani oching")
             .build()
         post(
             context, risk.profile.packageName.hashCode(),
             NotificationCompat.Builder(context, CH_THREATS)
                 .setSmallIcon(R.drawable.ic_shield)
-                .setContentTitle("Kuzatuv dasturi topildi")
-                .setContentText("Telefoningizda sizni kuzatishi mumkin boʻlgan dastur bor")
+                .title("Kuzatuv dasturi topildi")
+                .text("Telefoningizda sizni kuzatishi mumkin boʻlgan dastur bor")
                 .setStyle(
-                    NotificationCompat.BigTextStyle().bigText(
+                    NotificationCompat.BigTextStyle().big(
                         "Telefoningizda xabarlar, qoʻngʻiroqlar va joylashuvni boshqa odamga yuborishi mumkin boʻlgan dastur topildi.\n\n" +
                             "Uni oʻchirishdan oldin oʻylab koʻring: oʻrnatgan odam buni sezishi mumkin. " +
                             "Ilovani ochib, batafsil ma’lumot va yordam raqamlarini koʻring.",
@@ -121,9 +122,9 @@ object Alerts {
             context, ID_CALL,
             NotificationCompat.Builder(context, CH_THREATS)
                 .setSmallIcon(R.drawable.ic_shield)
-                .setContentTitle(title + (v.number?.let { ": $it" } ?: ""))
-                .setContentText(v.reasonsUz.firstOrNull())
-                .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                .title(title + (v.number?.let { ": $it" } ?: ""))
+                .text(v.reasonsUz.firstOrNull())
+                .setStyle(NotificationCompat.BigTextStyle().big(body))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setCategory(NotificationCompat.CATEGORY_CALL)
                 .setContentIntent(openApp(context))
@@ -136,9 +137,9 @@ object Alerts {
         context, domain.hashCode(),
         NotificationCompat.Builder(context, CH_THREATS)
             .setSmallIcon(R.drawable.ic_shield)
-            .setContentTitle("Xavfli sayt toʻsildi")
-            .setContentText(domain)
-            .setStyle(NotificationCompat.BigTextStyle().bigText("$domain — fishing belgilari bor. Bu saytga karta ma’lumotlari yoki kodlarni kiritmang."))
+            .title("Xavfli sayt toʻsildi")
+            .text(domain)
+            .setStyle(NotificationCompat.BigTextStyle().big("$domain — fishing belgilari bor. Bu saytga karta ma’lumotlari yoki kodlarni kiritmang."))
             .setContentIntent(openApp(context))
             .setAutoCancel(true)
             .build(),
@@ -152,9 +153,9 @@ object Alerts {
             context, key,
             NotificationCompat.Builder(context, CH_THREATS)
                 .setSmallIcon(R.drawable.ic_shield)
-                .setContentTitle(title)
-                .setContentText(analysis.reasons.firstOrNull())
-                .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                .title(title)
+                .text(analysis.reasons.firstOrNull())
+                .setStyle(NotificationCompat.BigTextStyle().big(body))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setContentIntent(openApp(context))
                 .setAutoCancel(true)
@@ -174,3 +175,8 @@ object Alerts {
         }
     }
 }
+
+// Foydalanuvchi kirill yozuvini tanlagan boʻlsa, bildirishnoma matnlari ham oʻgiriladi.
+private fun NotificationCompat.Builder.title(s: String?) = setContentTitle(tr(s))
+private fun NotificationCompat.Builder.text(s: String?) = setContentText(tr(s))
+private fun NotificationCompat.BigTextStyle.big(s: String?) = bigText(tr(s))

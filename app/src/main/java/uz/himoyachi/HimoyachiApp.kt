@@ -16,6 +16,7 @@ class HimoyachiApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        uz.himoyachi.ui.ScriptPrefs.init(this)
         intel = ThreatIntel.load(this)
         Alerts.createChannels(this)
         NewAppScanWorker.schedule(this)
@@ -24,6 +25,7 @@ class HimoyachiApp : Application() {
     }
 
     fun reloadIntel() {
+        uz.himoyachi.ui.ScriptPrefs.init(this)
         intel = ThreatIntel.load(this)
     }
 }
