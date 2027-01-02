@@ -1,0 +1,16 @@
+{
+  "local_domains": 0,
+  "local_sha256": 0,
+  "urlhaus_domains": 2,
+  "bazaar_sha256": 100,
+  "stalker_packages": 616,
+  "stalker_certs": 477,
+  "stalker_sha256": 3231,
+  "stalker_c2": 906,
+  "dropped_allowlisted_or_invalid": 10,
+  "version": 202701020646,
+  "domains": 898,
+  "sha256": 3331,
+  "phones": 0,
+  "gz_bytes": 149997
+}
